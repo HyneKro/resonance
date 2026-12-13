@@ -37,6 +37,7 @@ public final class PlaybackService extends MediaSessionService {
     private final Random shuffleRandom=new Random();
     private volatile long saveVersion,eqSaveVersion;private boolean restoringQueue;
     private final Handler handler=new Handler(Looper.getMainLooper());
+    private final ListeningProgress progress = new ListeningProgress();
     private String countedId="",error="",errorCode="",errorDetails="";private double elapsed;private boolean counted,wasPlaying;private long accountAt=SystemClock.elapsedRealtime();
     private final Runnable checkpoint=new Runnable(){public void run(){save();handler.postDelayed(this,5000);}};
     @Override public void onCreate(){super.onCreate();instance=this;
@@ -72,7 +73,7 @@ public final class PlaybackService extends MediaSessionService {
         )).setSessionActivity(PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build();
         player.addListener(new Player.Listener(){
             @Override public void onAudioSessionIdChanged(int audioSessionId){if(equalizer!=null){equalizer.release();equalizer=null;}if(audioSessionId!=C.AUDIO_SESSION_ID_UNSET)try{JSONObject p=listeningPrefs;equalize(new JSONArray().put(p.optDouble("eqLow",0)).put(p.optDouble("eqMid",0)).put(p.optDouble("eqHigh",0)));}catch(Exception ignored){}}
-            @Override public void onMediaItemTransition(MediaItem item,int reason){if(item==null)return;updateListening(true);account();clearError();elapsed=0;counted=false;countedId=item.mediaId;ResonanceApp.instance.io.execute(()->{LibraryStore lib=ResonanceApp.instance.library;synchronized(lib){JSONObject history=lib.setting("history");JSONArray old=history.optJSONArray("items"),next=new JSONArray();if(old!=null)for(int i=Math.max(0,old.length()-199);i<old.length();i++)next.put(old.opt(i));next.put(Json.object("id",item.mediaId,"at",System.currentTimeMillis()));lib.setting("history",Json.object("items",next));}});}
+            @Override public void onMediaItemTransition(MediaItem item,int reason){account();elapsed=0;counted=false;countedId=item==null?"":item.mediaId;progress.start(countedId);if(item==null)return;updateListening(true);clearError();ResonanceApp.instance.io.execute(()->{LibraryStore lib=ResonanceApp.instance.library;synchronized(lib){JSONObject history=lib.setting("history");JSONArray old=history.optJSONArray("items"),next=new JSONArray();if(old!=null)for(int i=Math.max(0,old.length()-199);i<old.length();i++)next.put(old.opt(i));next.put(Json.object("id",item.mediaId,"at",System.currentTimeMillis()));lib.setting("history",Json.object("items",next));}});}
             @Override public void onIsPlayingChanged(boolean playing){if(playing)hasStartedTrack=true;account();}
             @Override public void onPlayWhenReadyChanged(boolean ready,int reason){if(ready)updateListening();else if(internalLevelPause)internalLevelPause=false;else levelGate.cancel();}
             @Override public void onPlaybackStateChanged(int state){if(state==Player.STATE_READY)clearError();}
@@ -88,6 +89,7 @@ public final class PlaybackService extends MediaSessionService {
     private void updateListening(){updateListening(false);}
     private void updateListening(boolean boundary){
         if(player==null||player.getCurrentMediaItem()==null)return;String id=player.getCurrentMediaItem().mediaId;long now=SystemClock.elapsedRealtime();
+        progress.sample(id,player.getCurrentPosition(),player.getDuration());
         boundary|=!id.equals(analysisId);analysisId=id;boolean resume=boundary&&levelGate.wantsPlayback();if(boundary){levelGate.select();hasStartedTrack=false;}
         if(boundary){songProfile=new JSONObject();listeningEdit=new JSONObject();levelError="";}
         boolean refreshDue=boundary||now-profileCheck>1500;if(refreshDue){profileCheck=now;refreshProfile(id);}
@@ -148,7 +150,10 @@ public final class PlaybackService extends MediaSessionService {
     private void save(){if(player==null||restoringQueue)return;JSONObject snapshot=state();long version=++saveVersion;ResonanceApp.instance.io.execute(()->{
         LibraryStore lib=ResonanceApp.instance.library;synchronized(lib){if(version==saveVersion)lib.setting("player",snapshot);}
     });account();}
-    private void account(){long now=SystemClock.elapsedRealtime();double increment=wasPlaying?Math.max(0,Math.min(20,(now-accountAt)/1000d)):0;accountAt=now;wasPlaying=player.isPlaying();String id=countedId;if(increment<=0||id.isEmpty())return;elapsed+=increment;boolean qualify=!counted&&elapsed>=Math.min(30,Math.max(1,(player.getDuration()>0?player.getDuration()/1000d:60)/2));if(qualify)counted=true;double position=player.getCurrentPosition()/1000d;ResonanceApp.instance.io.execute(()->{LibraryStore lib=ResonanceApp.instance.library;synchronized(lib){JSONObject latest=lib.track(id);Json.put(latest,"listenedSeconds",latest.optDouble("listenedSeconds",0)+increment);Json.put(latest,"lastPlayed",System.currentTimeMillis());Json.put(latest,"position",position);if(qualify)Json.put(latest,"plays",latest.optInt("plays")+1);lib.save(latest);}});}
+    private void account(){
+        MediaItem current=player.getCurrentMediaItem();
+        if(current!=null)progress.sample(current.mediaId,player.getCurrentPosition(),player.getDuration());
+        long now=SystemClock.elapsedRealtime();double increment=wasPlaying?Math.max(0,Math.min(20,(now-accountAt)/1000d)):0;accountAt=now;wasPlaying=player.isPlaying();String id=countedId;if(increment<=0||id.isEmpty())return;elapsed+=increment;boolean qualify=!counted&&progress.qualifies(elapsed);if(qualify)counted=true;double position=progress.seconds();ResonanceApp.instance.io.execute(()->{LibraryStore lib=ResonanceApp.instance.library;synchronized(lib){JSONObject latest=lib.track(id);Json.put(latest,"listenedSeconds",latest.optDouble("listenedSeconds",0)+increment);Json.put(latest,"lastPlayed",System.currentTimeMillis());if(position>=0)Json.put(latest,"position",position);if(qualify)Json.put(latest,"plays",latest.optInt("plays")+1);lib.save(latest);}});}
     @Override public MediaSession onGetSession(MediaSession.ControllerInfo controllerInfo){return controllerInfo.isTrusted()||controllerInfo.getUid()==android.os.Process.myUid()?session:null;}
     @Override public void onTaskRemoved(Intent rootIntent){if(!isPlaybackOngoing())pauseAllPlayersAndStopSelf();}
     @Override public void onDestroy(){destroyed=true;save();profileWorker.shutdownNow();handler.removeCallbacksAndMessages(null);spectrum.enabled=false;if(equalizer!=null)equalizer.release();session.release();player.release();instance=null;super.onDestroy();}

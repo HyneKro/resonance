@@ -47,6 +47,10 @@ export class ContinuousQueue {
   }
   remove(index){if(index<=this.cursor||index>=this.items.length)return;this.items.splice(index,1);this.ensure();}
   move(index,delta){const to=index+delta;if(index<=this.cursor||to<=this.cursor||to>=this.items.length)return;[this.items[index],this.items[to]]=[this.items[to],this.items[index]];}
+  promote(index){
+    if(!Number.isInteger(index)||index<=this.cursor+1||index>=this.items.length)return false;
+    this.items.splice(this.cursor+1,0,...this.items.splice(index,1));return true;
+  }
   add(id){if(!this.available().has(id))return false;if(this.items.slice(this.cursor+1).includes(id))return false;this.items.splice(this.cursor+1,0,id);return true;}
   // A queue cursor includes skipped songs. Only successful playback enters history.
   recordPlayed(id,session,at=Date.now()){
@@ -64,8 +68,14 @@ export function youtubeOrder(a,b,sources=[]){
 }
 
 // One timeline of actual listening starts, the playing row, and editable future.
-export function queueTimeline(queue,session){
- const past=queue.history.filter(e=>e.session!==session).slice(-200).map(e=>({...e,kind:'history',key:'history:'+e.session}));
- const next=queue.items.slice(queue.cursor,queue.cursor+81).map((id,offset)=>({id,kind:offset?'next':'current',index:queue.cursor+offset,key:offset?'next:'+(queue.cursor+offset)+':'+id:'current:'+id}));
+export function queueTimeline(queue,session,limit=80,match=null){
+ const past=queue.history.filter(e=>e.session!==session&&(!match||match(e.id))).slice(-200)
+  .map(e=>({...e,kind:'history',key:'history:'+e.session}));
+ const next=[];
+ for(let index=queue.cursor;index<queue.items.length&&next.length<=limit;index++){
+  const id=queue.items[index],current=index===queue.cursor;
+  if(!current&&match&&!match(id))continue;
+  next.push({id,index,kind:current?'current':'next',key:current?'current:'+id:'next:'+index+':'+id});
+ }
  return [...past,...next];
 }

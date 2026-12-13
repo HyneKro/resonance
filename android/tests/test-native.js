@@ -4,6 +4,14 @@ if(new URLSearchParams(location.search).has('level-preparing')){preferences.leve
 if(new URLSearchParams(location.search).has('no-cover'))delete tracks[0]?.artwork;
 if(new URLSearchParams(location.search).has('playback-error'))Object.assign(state,{error:'The phone’s audio decoder could not play this song. Try again; Playback details has the exact error.',errorCode:'ERROR_CODE_DECODER_INIT_FAILED',errorDetails:'ERROR_CODE_DECODER_INIT_FAILED\nDecoderInitializationException: Preview test failure'});
 if(new URLSearchParams(location.search).has('shuffle')){for(let i=3;i<=6;i++)tracks.push({...tracks[0],id:'preview'+i,title:'Shuffle song '+i,playlistIndex:i});state.queue=tracks.map(t=>t.id);window.shuffleTestCalls=[];}
+if(new URLSearchParams(location.search).has('stats')){
+ const names=['Slow Mercury','In the Reeds','Somewhere North','Silver Rain','Low Light','Parallel Lines'];
+ const artists=['Maya Vale','Sable Arc','Juniper Lake','North Arcade','Sable Arc','Renée Orion'];
+ const genres=['Ambient','Electronic','Indie Pop','Jazz','Electronic','Folk'];
+ for(let i=0;i<Math.min(tracks.length,6);i++)Object.assign(tracks[i],{title:names[i],artist:artists[i],genre:genres[i],listenedSeconds:[4900,3840,2940,1890,1032,535][i],plays:19-i*3});
+ for(let i=7;i<=130;i++)tracks.push({...tracks[0],id:'preview'+i,title:'Passage '+i,plays:0,listenedSeconds:0,playlistIndex:i});
+ state.queue=tracks.map(t=>t.id);
+}
 const ordered=()=>state.shuffle?(state.playbackOrder||state.queue):state.queue;
 const navigate=step=>{const order=ordered();state.id=order[(order.indexOf(state.id)+step+order.length)%order.length];state.index=state.queue.indexOf(state.id);state.position=0;};
 let revision=1,previewRevision=1,destination={},sources=[{id:'local',name:'Phone Music',type:'folder'}],entries=[],job={running:false,message:'Ready to check your playlists'},scan={};

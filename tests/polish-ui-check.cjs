@@ -31,14 +31,15 @@ app.whenReady().then(async()=>{
  const dataDir=fs.mkdtempSync(path.join(out,'data-'));service=await startServer({port:0,dataDir,autoScan:false});
  const wav=Buffer.alloc(44+44100*2*8);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(44100,24);wav.writeUInt32LE(88200,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);const file=path.join(dataDir,'fixture.wav');fs.writeFileSync(file,wav);
  const genres=['Electronic','Ambient','Rock','Jazz','Pop','Classical','Folk','Hip Hop'];
- for(let i=0;i<180;i++)service.lib.save({id:(100000+i).toString(16),path:file,fileName:'fixture.wav',title:i===0?'A very long song title — with an equally long subtitle (Live at the end of the universe, remastered edition)':i===1?'ひかりのなかで · 星の旅':i===2?'UnbrokenTitle'.repeat(12):'Night passage '+(i+1),artist:i%12===0?'Aster & The Midnight Orchestra':'Artist '+(i%12+1),genre:i%15===0?'':genres[i%genres.length],album:'A collection of very long memories from somewhere far away',duration:8,kind:i%28===0?'mix':'track',available:i!==3,size:wav.length,codec:'PCM',plays:i%4,addedAt:i+1,favorite:i%5===0,lyrics:Array.from({length:40},(_,j)=>'A quiet line of fixture lyrics '+j).join('\n')});
- service.lib.config.sources=[{id:'fixture',name:'A very long collection name — music for every kind of day',type:'folder',path:dataDir,kind:'track'}];Object.assign(service.lib.config.preferences,{musicOnly:true,sfx:false,hdrMode:'off',quality:'eco',targetFPS:60,leveling:false});service.lib.setSetting('config',service.lib.config);service.lib.setSetting('player',{id:'186a0',position:2,volume:0,queue:['186a0','186a1','186a2'],queueIndex:0});
+ const titles=['Slow Mercury','In the Reeds','Somewhere North','Silver Rain','Low Light','Parallel Lines'];
+ for(let i=0;i<180;i++)service.lib.save({id:(100000+i).toString(16),path:file,fileName:'fixture.wav',title:i===0?'A very long song title — with an equally long subtitle (Live at the end of the universe, remastered edition)':i===1?'ひかりのなかで · 星の旅':i===2?'UnbrokenTitle'.repeat(12):titles[i-4]||'Night passage '+(i+1),artist:['Maya Vale','Sable Arc','Juniper Lake','North Arcade','Sable Arc','Renée Orion'][i-4]||(i%12===0?'Aster & The Midnight Orchestra':'Artist '+(i%12+1)),listenedSeconds:[4900,3840,2940,1890,1032,535][i-4]||(i%4?i*1.6:0),genre:i%15===0?'':genres[i%genres.length],album:'A collection of very long memories from somewhere far away',duration:8,kind:i%28===0?'mix':'track',available:i!==3,size:wav.length,codec:'PCM',plays:titles[i-4]?24-i:i%4,addedAt:i+1,favorite:i%5===0,lyrics:Array.from({length:40},(_,j)=>'A quiet line of fixture lyrics '+j).join('\n')});
+ service.lib.config.sources=[{id:'fixture',name:'A very long collection name — music for every kind of day',type:'folder',path:dataDir,kind:'track'}];Object.assign(service.lib.config.preferences,{musicOnly:true,sfx:false,hdrMode:'off',quality:'eco',targetFPS:60,leveling:false});service.lib.setSetting('config',service.lib.config);service.lib.setSetting('player',{id:'186a0',position:2,volume:0,queue:[...service.lib.tracks.keys()],queueIndex:0});
  win=new BrowserWindow({show:false,width:1440,height:960,webPreferences:{offscreen:true,sandbox:true,contextIsolation:true,backgroundThrottling:false}});
  win.webContents.on('console-message',e=>{if(e.level==='error')errors.push(e.message+' @ '+e.sourceId+':'+e.lineNumber);});
  await win.loadURL(service.url);await until(`document.body.classList.contains('startup-ready')&&!document.querySelector('#startup')`);
  checks.push(...await run('('+require('./polish-behaviors.cjs').toString()+')()'));
  await require('./development-ui-steps.cjs')({run,click,shot,until,win});
- await shot('pc-listening');await click('#close-room');await shot('pc-library-home');
+ await shot('pc-listening');await click('#close-room');await shot('pc-library-home');await click('[data-view=stats]');await shot('pc-stats');await click('[data-rank=artists]');await shot('pc-artists-ranked');
  for(const view of ['tracks','artists','genres','favorites']){await click('[data-view='+view+']');await shot('pc-library-'+view);}
  await click('[data-view=tracks]');await run(`document.querySelector('#search').value='No result exists';document.querySelector('#search').dispatchEvent(new Event('input',{bubbles:true}))`);await pause(400);await shot('pc-empty-search');checks.push({name:'Empty search disables Play all and offers recovery',pass:await run(`document.querySelector('[data-action=play-all]')?.disabled===true&&!!document.querySelector('[data-action=clear-filters]')`)});await click('[data-action=clear-filters]');await pause(400);
  await click('[data-view=mixes]');await click('[data-detail="186a0"]');
@@ -51,7 +52,13 @@ app.whenReady().then(async()=>{
  checks.push({name:'Late playlist save does not close the menu returned to',pass:await run(`document.querySelector('#dialog').open&&document.querySelector('#dialog-title').textContent==='Behind the sound'&&document.querySelector('#metadata-form [name=album]').value==='Next unfinished edit'`)});
  await pcClose();await click('[data-view=settings]');await shot('pc-settings');
  for(const page of ['playback','library','storage','updates','help']){await click('[data-settings-page='+page+']');await pause(250);await shot('pc-settings-'+page);await click('[data-dialog-back]');}
- await pcClose();await click('#close-library');await click('#room-queue');await shot('pc-queue');await pcClose();
+ await pcClose();await click('#close-library');await click('#room-queue');await shot('pc-queue');
+ await run("const q=document.querySelector('#queue-search');q.value='passage 175';q.dispatchEvent(new Event('input'))");
+ await shot('pc-queue-search');
+ await click('[data-promote]');
+ assert.equal(await run("document.querySelector('[data-promote]').disabled"),true);
+ await click('[data-queue-now]');assert.equal(await run("document.querySelectorAll('#dialog [data-queue-index] b')[1].textContent"),'Night passage 175');
+ await pcClose();
  await click('[data-listening-mode=visualizer]');await until(`!document.body.classList.contains('music-only')`);await pause(1000);await click('#room-visual-settings');
  for(const tab of ['style','motion','display','extras']){await click('.visual-tools [data-section-tab='+tab+']');await shot('pc-visual-'+tab);}
  await click('.visual-tools [aria-label="Close visual settings"]');checks.push({name:'Visual settings close returns focus',pass:await run(`document.activeElement.id==='room-visual-settings'`)});
@@ -70,6 +77,23 @@ app.whenReady().then(async()=>{
  await click('#visualizer-mode');await pause(700);await click('#visuals');for(const tab of ['style','motion','display','extras']){await click('[data-section-tab='+tab+']');await shot('phone-visual-'+tab);}await phoneClose();
  win.setSize(360,740);await pause(200);await shot('phone-small');await click('#library');await shot('phone-small-library');await phoneClose();
  win.setSize(800,412);await pause(250);await shot('phone-landscape');await click('#settings');await shot('phone-landscape-settings');
+ win.setSize(360,740);await win.loadURL('http://127.0.0.1:'+server.address().port+'/?shuffle&stats');await until("!document.querySelector('#opening')");
+ await click('#library');await click('[data-action=stats]');await until("!!document.querySelector('.stats-disc')");await shot('phone-stats');
+ await click('[data-rank=genres]');await click('.stats-ranking button');
+ assert.deepEqual(await run("window.shuffleTestCalls.filter(c=>c.action==='play').at(-1).data.queue"),['preview1']);
+ await click('#library');await click('[data-filter=favorites]');
+ await run("const g=document.querySelector('#genre');g.value='Ambient';g.dispatchEvent(new Event('change'))");
+ assert.equal(await run("document.querySelector('#library-play-all').disabled"),true);
+ await click('[data-action=all-music]');
+ await run("const s=document.querySelector('#search');s.value='lines artist:renee';s.dispatchEvent(new Event('input'))");
+ assert.equal(await run("document.querySelector('#results [data-play]').dataset.play"),'preview6');
+ await phoneClose();
+ await win.loadURL('http://127.0.0.1:'+server.address().port+'/?stats&shuffle');await until("!document.querySelector('#opening')");
+ await click('#queue');assert.equal(await run("document.querySelectorAll('[data-queue-group=next] [data-play]').length"),60);
+ await click('.queue-more');assert.equal(await run("document.querySelectorAll('[data-queue-group=next] [data-play]').length"),120);
+ await run("const q=document.querySelector('#queue-next-search');q.value='passage 130';q.dispatchEvent(new Event('input'))");
+ await shot('phone-queue-search');await click('[data-play=preview130]');
+ assert.deepEqual(await run("window.shuffleTestCalls.filter(c=>c.action==='play').at(-1).data"),{id:'preview130',position:0});
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({phase,screens,checks,errors},null,2));log(JSON.stringify({screens:screens.length,checks,errors}));
  assert.equal(errors.length,0,'Browser console errors');assert.ok(checks.every(c=>c.pass),'Behavior checks');assert.ok(screens.every(s=>!s.pageOverflow&&!s.overflow.length),'Responsive layouts overflow');assert.ok(screens.every(s=>!s.unnamed.length),'Unnamed controls');
  win.destroy();service.server.close();service.lib.close();server.close();app.exit(0);
