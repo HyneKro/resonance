@@ -1,6 +1,6 @@
 import {SONA_CLIPS} from './companion-atlas.js';
 import {appearanceInfo} from './companion-appearances.js';
-import {guestFrames,SONA_REVIEWED_FRAMES} from './companion-choreography.js';
+import {SONA_REVIEWED_FRAMES} from './companion-choreography.js';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,Number.isFinite(x)?x:a));
 // The wide-legged two-step is retired for every appearance. Keep its atlas row
 // reserved so the remaining dances and interaction drawings retain their IDs.
@@ -50,14 +50,6 @@ export class DanceMotion{
   this.routines=SONA_ROUTINES;
   this.clips={...SONA_CLIPS};
   for(const [name,frames]of Object.entries(SONA_REVIEWED_FRAMES))this.clips[name]={...SONA_CLIPS[name],frames,weights:undefined};
-  if(info.id!=='sona'){
-   for(const name of this.routines){
-    const template=this.clips[name],poses=guestFrames(info.id,name);
-    // One controller and one set of durations for every appearance. Only the
-    // source drawing changes; Sona's accents, pauses and loop boundaries do not.
-    this.clips[name]={...template,frames:(template.frames||[0,1,2,3,4,5,6,7]).map(f=>poses[f])};
-   }
-  }
  }
  press(){this.action='pressed';this.elapsed=0;this.quiet=0;}
  click(){this.action='clicked';this.elapsed=0;this.quiet=0;}

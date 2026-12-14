@@ -6,12 +6,6 @@ import java.nio.file.Files;
 import org.json.JSONObject;
 
 public class AnalysisRuntimeTest {
-    @Test public void analyzerIncludesSharedDependenciesOutsideFfmpeg(){
-        String path=AnalysisRuntime.libraryPath(new File("private"),new File("native"));
-        assertTrue(path.contains(new File("private/youtubedl-android/packages/python/usr/lib").getAbsolutePath()));
-        assertTrue(path.contains(new File("private/youtubedl-android/packages/ffmpeg/usr/lib").getAbsolutePath()));
-        assertTrue(path.endsWith(new File("native").getAbsolutePath()));
-    }
     @Test public void oldFailuresRetryButCurrentFailuresDoNotLoop(){
         JSONObject error=Json.object("stamp","same file","message","unavailable");
         assertEquals("",AnalysisRuntime.savedError(error,"same file"));

@@ -81,7 +81,7 @@ public final class LibraryStore extends SQLiteOpenHelper {
             if(tree==null||!tree.exists()||!tree.canRead())throw new IOException("Folder permission is missing. Add this folder again.");
             scanTree(tree,source,new int[]{0});importLocalPlaylists(tree,source.optString("id"));
         }catch(Exception e){if(scanErrors.size()<3)scanErrors.add(source.optString("name")+": "+Json.error(e));}}
-        }finally{scanning=false;scanStatus=scanFound==0?"No audio files in your linked folders. To fill an empty folder, choose Download a playlist.":"Library updated · "+scanFound+" audio files";scanResult=Json.object("running",false,"message",scanStatus,"found",scanFound,"skipped",scanSkipped,"error",String.join(" · ",scanErrors));revision.incrementAndGet();}
+        }finally{scanning=false;scanStatus=scanFound==0?"No audio files in your linked folders. Choose a folder containing music, then rescan.":"Library updated · "+scanFound+" audio files";scanResult=Json.object("running",false,"message",scanStatus,"found",scanFound,"skipped",scanSkipped,"error",String.join(" · ",scanErrors));revision.incrementAndGet();}
     }
     private void scanTree(DocumentFile dir,JSONObject source,int[] order) throws Exception {
         DocumentFile[] children=dir.listFiles();Arrays.sort(children,Comparator.comparing(f->Objects.toString(f.getName(),""),String.CASE_INSENSITIVE_ORDER));

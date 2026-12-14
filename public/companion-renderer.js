@@ -2,7 +2,7 @@ import {tintCompanionPixels} from './companion-model.js';
 import {REST_POSE} from './companion-motion.js';
 import {SONA_SHEETS} from './companion-atlas.js';
 import {drawCompanionEmblem} from './companion-emblem.js';
-import {companionAppearance,appearanceInfo,appearanceCell} from './companion-appearances.js';
+import {companionAppearance,appearanceInfo} from './companion-appearances.js';
 import {COMPANION_FRAMING} from './companion-framing.js';
 
 // The painted sprite sheets stay untouched. Recoloring preserves their
@@ -19,7 +19,7 @@ export class CompanionRenderer{
   if(this.loading&&this.loadingId===id)return this.loading;
   const generation=++this.generation;
   if(this.ready&&this.appearance===id){this.loading=null;return Promise.resolve(true);}
-  const info=appearanceInfo(id),sheet=id==='sona'?SONA_SHEETS[0]:{src:info.src,columns:12,rows:10};
+  const info=appearanceInfo(id),sheet=SONA_SHEETS[0];
   this.loadingId=id;
   const pending=new Promise((resolve,reject)=>{
    const image=new Image();image.onload=()=>image.naturalWidth!==sheet.columns*160||image.naturalHeight!==sheet.rows*160?reject(Error('Invalid sprite grid')):resolve(image);image.onerror=reject;image.src=sheet.src;
@@ -28,7 +28,7 @@ export class CompanionRenderer{
    // Commit the new atlas only once ready. Late loads cannot replace a newer
    // choice, and old decoded textures/frame caches are released on a switch.
    this.images=[image];this.appearance=id;this.ready=true;this.frames.clear();this.tints.clear();this.onReady();return true;
-  }).catch(()=>{if(generation===this.generation)this.onError(info.label+' artwork could not load. Please choose another appearance or try again.');return false;}).finally(()=>{if(generation===this.generation)this.loading=null;});
+  }).catch(()=>{if(generation===this.generation)this.onError(info.label+' artwork could not load. Please try again.');return false;}).finally(()=>{if(generation===this.generation)this.loading=null;});
   this.loading=pending;return pending;
  }
  frame(row,frame){
@@ -36,15 +36,14 @@ export class CompanionRenderer{
   if(!this.readback){const buffer=document.createElement('canvas');buffer.width=buffer.height=this.size;this.readback=buffer.getContext('2d',{willReadFrequently:true});}
   const ctx=this.readback;ctx.clearRect(0,0,this.size,this.size);
   // Whole poses are measured and registered once when the texture is built.
-  const cell=appearanceCell(row,frame),x=this.appearance==='sona'?frame:cell%12,y=this.appearance==='sona'?row:Math.floor(cell/12);
-  ctx.drawImage(this.images[0],x*160,y*160,160,160,0,0,160,160);
+  ctx.drawImage(this.images[0],frame*160,row*160,160,160,0,0,160,160);
   let data=ctx.getImageData(0,0,this.size,this.size);
-  if(this.appearance==='sona'&&drawCompanionEmblem(ctx,data,row,frame))data=ctx.getImageData(0,0,this.size,this.size);
+  if(drawCompanionEmblem(ctx,data,row,frame))data=ctx.getImageData(0,0,this.size,this.size);
   if(this.frames.size>=32)this.frames.delete(this.frames.keys().next().value);this.frames.set(key,data);return data;
  }
  painted(row,frame,colors,hairColors=colors){
   const quantize=color=>color.map(v=>Math.min(255,Math.round(v/4)*4));colors=colors.map(quantize);hairColors=hairColors.map(quantize);
-  const original=this.appearance!=='sona',palette=original?'original':[...colors,...hairColors].flat().join(','),key=row+':'+frame;
+  const palette=[...colors,...hairColors].flat().join(','),key=row+':'+frame;
   let entry=this.tints.get(key);
   if(!entry){
    // Reuse the oldest surface instead of allocating and discarding canvases
@@ -52,7 +51,7 @@ export class CompanionRenderer{
    if(this.tints.size>=16){const oldest=this.tints.keys().next().value;entry=this.tints.get(oldest);this.tints.delete(oldest);entry.palette=null;}
    else{const canvas=document.createElement('canvas');canvas.width=canvas.height=this.size;const ctx=canvas.getContext('2d');entry={canvas,ctx,data:ctx.createImageData(this.size,this.size),palette:null};}
   }
-  if(entry.palette!==palette){if(original)entry.data.data.set(this.frame(row,frame).data);else tintCompanionPixels(this.frame(row,frame).data,this.size,this.size,colors,entry.data.data,hairColors);entry.ctx.putImageData(entry.data,0,0);entry.palette=palette;}
+  if(entry.palette!==palette){tintCompanionPixels(this.frame(row,frame).data,this.size,this.size,colors,entry.data.data,hairColors);entry.ctx.putImageData(entry.data,0,0);entry.palette=palette;}
   this.tints.delete(key);this.tints.set(key,entry);return entry.canvas;
  }
  draw(frame,colors,hairColors=colors){

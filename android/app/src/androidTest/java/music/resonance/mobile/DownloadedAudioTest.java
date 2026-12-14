@@ -25,6 +25,10 @@ public class DownloadedAudioTest {
                 File saved=new File(app.library.music,"instrumentation-download-"+System.nanoTime()+"."+ext);
                 byte[] audio;try(InputStream in=InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("playback-tone."+ext)){audio=in.readAllBytes();}
                 Files.write(saved.toPath(),audio);
+                JSONObject profile=LocalDecoder.analyze(app,Uri.fromFile(saved),1,()->false,progress->{});
+                assertTrue(profile.optDouble("duration")>0);
+                assertTrue(profile.getJSONArray("timeline").length()>0);
+                assertTrue(profile.isNull("integratedLufs"));
                 JSONObject track=app.library.readAudio(Uri.fromFile(saved),saved.getName(),saved.length(),saved.lastModified(),"test",1,Json.object("downloaded",true));
                 Json.put(track,"path",Uri.fromFile(new File(app.library.music,"stale/"+saved.getName())).toString());app.library.save(track);
                 var prepared=PlaybackService.prepareQueue(new JSONArray().put(track.optString("id")));

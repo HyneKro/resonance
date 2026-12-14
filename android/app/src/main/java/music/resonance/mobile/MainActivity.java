@@ -93,13 +93,13 @@ public final class MainActivity extends Activity {
             case "retryArtwork":app.artworkRecovery.retry();return Json.object("ok",true);
             case "clearArtwork":lib.clearArtwork();app.artworkRecovery.retry();return Json.object("ok",true);
             case "scan":app.io.execute(lib::scan);return Json.object("ok",true);
-            case "status":return Json.object("libraryRevision",lib.revision.get(),"artworkRevision",app.artworkRecovery.revision.get(),"scan",lib.scanResult,"analysis",app.songAnalysis.activity(),"downloads",app.downloads.progress,"previewRevision",app.downloads.previewRevision,"tools",lib.setting("downloadTools"));
+            case "status":return Json.object("libraryRevision",lib.revision.get(),"artworkRevision",app.artworkRecovery.revision.get(),"scan",lib.scanResult,"analysis",app.songAnalysis.activity(),"downloads",Json.object("running",false),"previewRevision",0,"tools",new JSONObject());
             case "pickFolder":case "pickDestination":{
                 CompletableFuture<JSONObject> task=new CompletableFuture<>();app.onMain(()->{if(picker!=null)throw new IOException("A folder picker is already open");picker=task;pickingDestination=action.equals("pickDestination");Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION|Intent.FLAG_GRANT_PREFIX_URI_PERMISSION|(pickingDestination?Intent.FLAG_GRANT_WRITE_URI_PERMISSION:0));startActivityForResult(i,42);return null;});return task.get(10,TimeUnit.MINUTES);
             }
             case "defaultDestination":lib.setting("downloadDestination",new JSONObject());return Json.object("ok",true);
-            case "source":{String type=data.optString("type");if(!type.equals("youtube")&&!type.equals("spotify")&&!type.equals("deezer"))throw new IOException("Choose a local folder with the Android picker");Json.put(data,"url",Downloads.playlist(data.optString("url"),type));return lib.source(data);}
-            case "disconnect":app.downloads.disconnectSource(data.optString("id"));return Json.object("ok",true);
+            case "source":throw new IOException("Connect a music folder or import a playlist file in this edition.");
+            case "disconnect":lib.disconnect(data.optString("id"));return Json.object("ok",true);
             case "edit":return lib.edit(data);
             case "playlist":return lib.savePlaylist(data);
             case "deletePlaylist":lib.deletePlaylist(data.optString("id"));return Json.object("ok",true);
@@ -131,17 +131,15 @@ public final class MainActivity extends Activity {
             case "metadataUndo":return lib.undoMetadata(data.optString("id"));
             case "lyricsRequest":return app.lyrics.request(data.optString("url"));
             case "lyricsCached":return app.lyrics.cached(data.optString("id"));
+            case "playlistFile":return lyricsFiles.open(new JSONObject(),true);
             case "lyricsFile":return lyricsFiles.open(data);
             case "lyricsTimingSave":return app.lyrics.saveTiming(data);
             case "lyricsSave":return app.lyrics.save(data.optString("id"),data.getJSONObject("record"));
             case "lyricsSearch":return app.research.lyricsSearch(lib.track(data.optString("id")));
-            case "syncCheck":return startDownloadJob("check",data);
-            case "syncPreview":return app.downloads.pending();
-            case "syncMatch":return app.downloads.matches(data);
-            case "syncChooseMatch":return app.downloads.selectMatch(data.optString("key"),data.optString("videoId"));
-            case "syncDownload":return startDownloadJob("download",data);
-            case "syncCancel":app.downloads.cancel();return Json.object("ok",true);
-            case "updateDownloader":return startDownloadJob("update",data);
+            case "syncPreview":return new JSONArray();
+            case "syncCancel":return Json.object("ok",true);
+            case "syncCheck":case "syncMatch":case "syncChooseMatch":case "syncDownload":case "updateDownloader":
+                throw new IOException("Playlist downloads are off. Import an exported playlist to match local tracks.");
             case "captureStart":{CompletableFuture<JSONObject> request=new CompletableFuture<>();app.onMain(()->{if(captureRequest!=null)throw new IOException("Audio capture consent is already open");captureRequest=request;if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},45);else requestCapture();return null;});return request.get(10,TimeUnit.MINUTES);}
             case "captureStop":CaptureService.error="";stopService(new Intent(this,CaptureService.class));return Json.object("ok",true);
             case "analysis":return CaptureService.instance!=null?CaptureService.instance.spectrum.snapshot():playback().spectrum.snapshot();
@@ -162,10 +160,6 @@ public final class MainActivity extends Activity {
         }
     }
     private boolean charging(){Intent battery=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));return battery!=null&&battery.getIntExtra(BatteryManager.EXTRA_PLUGGED,0)!=0;}
-    private JSONObject startDownloadJob(String kind,JSONObject data) throws Exception {
-        app.downloads.begin(kind);try{libJob(kind,data);app.onMain(()->{if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},44);startForegroundService(new Intent(this,DownloadService.class).putExtra("operation",app.downloads.progress.optLong("operation")));return null;});}catch(Exception e){app.downloads.fail(e);throw e;}return app.downloads.progress;
-    }
-    private void libJob(String kind,JSONObject data){app.library.setting("downloadJob",Json.object("operation",app.downloads.progress.optLong("operation"),"kind",kind,"data",data));}
     @Override protected void onActivityResult(int request,int result,Intent intent){super.onActivityResult(request,result,intent);if(request==SettingsFiles.REQUEST){settingsFiles.result(result,intent);return;}if(request==LyricsFiles.REQUEST){lyricsFiles.result(result,intent);return;}if(request==43){finishCapture(result,intent);return;}if(request!=42||picker==null)return;CompletableFuture<JSONObject> task=picker;picker=null;boolean destination=pickingDestination;if(result!=RESULT_OK||intent==null||intent.getData()==null){task.complete(Json.object("cancelled",true));return;}app.io.execute(()->{try{Uri uri=intent.getData();int flags=intent.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);if(destination&&(flags&Intent.FLAG_GRANT_WRITE_URI_PERMISSION)==0)throw new IOException("Choose a folder that allows saving files");getContentResolver().takePersistableUriPermission(uri,destination?(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION):Intent.FLAG_GRANT_READ_URI_PERMISSION);androidx.documentfile.provider.DocumentFile tree=androidx.documentfile.provider.DocumentFile.fromTreeUri(this,uri);if(tree==null||!tree.canRead()||(destination&&!tree.canWrite()))throw new IOException("This folder is not accessible. Please choose another one.");JSONObject source=app.library.source(Json.object("type","folder","name",tree.getName(),"uri",uri.toString()));if(destination)app.library.setting("downloadDestination",Json.object("uri",uri.toString(),"name",tree.getName(),"sourceId",source.optString("id")));task.complete(source);app.library.scan();}catch(Exception e){task.completeExceptionally(e);}});}
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(intent.getBooleanExtra("openDownloads",false)&&web!=null)web.evaluateJavascript("window.mobileShowDownloads?.()",null);}
     private void requestCapture(){startActivityForResult(getSystemService(android.media.projection.MediaProjectionManager.class).createScreenCaptureIntent(),43);}

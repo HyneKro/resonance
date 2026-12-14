@@ -15,6 +15,31 @@ public final class SongProfile {
         switch(key){case "lavfi.r128.I":if(value>-69)integrated=value;break;case "lavfi.r128.true_peak":if(value>0)peak=Math.max(peak,20*Math.log10(value));break;case "lavfi.astats.1.RMS_level":rms=value;break;case "lavfi.astats.1.Peak_level":crest=value;break;case "lavfi.astats.1.Zero_crossings_rate":texture=clamp(value*8,0,1);break;}
     }catch(NumberFormatException ignored){}}
     public double progress(double total){return total>0?Math.min(.99,duration/total):0;}
+    // Platform decoders provide samples, not an EBU measurement. Keep gain neutral.
+    private int windowCount, crossings;
+    private double sumSquares, maximum, previous, seconds;
+    void sample(double value,double samplePeak,int rate){
+        if(windowCount>0&&(previous<0)!=(value<0))crossings++;
+        previous=value;sumSquares+=value*value;maximum=Math.max(maximum,samplePeak);
+        if(++windowCount>=rate/10)commitWindow(rate);
+    }
+    private void commitWindow(int rate){
+        if(windowCount==0)return;
+        time=seconds;seconds+=windowCount/(double)rate;
+        rms=10*Math.log10(Math.max(1e-10,sumSquares/windowCount));
+        crest=20*Math.log10(Math.max(1e-5,maximum));
+        texture=clamp(8.0*crossings/windowCount,0,1);
+        peak=Math.max(peak,crest);flush();windowCount=crossings=0;maximum=sumSquares=0;
+    }
+    JSONObject finishPcm(int rate){
+        commitWindow(rate);duration=seconds;
+        JSONObject data=finish();
+        Json.put(data,"method","Local PCM · Android system decoder");
+        Json.put(data,"samplePeakDb",rounded(peak));
+        Json.put(data,"truePeakDb",JSONObject.NULL);
+        return data;
+    }
+
     private void flush(){if(time<0||!Double.isFinite(time))return;int index=(int)(time/step);duration=Math.max(duration,time+.1);time=-1;if(index>=3600)return;while(bins.size()<=index)bins.add(new double[4]);double[] b=bins.get(index);b[0]+=Math.pow(10,rms/10);b[1]+=texture;b[2]+=clamp((crest-rms-6)/18,0,1);b[3]++;}
     public JSONObject finish(){flush();ArrayList<double[]> raw=new ArrayList<>();ArrayList<Double> levels=new ArrayList<>();for(int i=0;i<bins.size();i++){double[] b=bins.get(i);double count=Math.max(1,b[3]),db=Math.max(-100,10*Math.log10(Math.max(1e-10,b[0]/count)));raw.add(new double[]{i*step,db,b[1]/count,b[2]/count});if(db>-60)levels.add(db);}Collections.sort(levels);double low=levels.isEmpty()?-60:levels.get((int)((levels.size()-1)*.1)),high=levels.isEmpty()?-60:levels.get((int)((levels.size()-1)*.95));JSONArray timeline=new JSONArray();int first=-1,last=-1;
         for(int i=0;i<raw.size();i++){double[] b=raw.get(i);timeline.put(new JSONArray(Arrays.asList(rounded(b[0]),rounded(b[1]),rounded(b[1]<-60?0:clamp((b[1]-low+4)/Math.max(12,high-low+4),0,1)),rounded(b[2]),rounded(b[3]))));if(b[1]>-55){if(first<0)first=i;last=i;}}

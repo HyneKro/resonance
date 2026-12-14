@@ -1,6 +1,8 @@
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
-$destination = Join-Path $projectRoot 'releases/Resonance-Android-0.1.11-source.zip'
+$gradle = Get-Content -LiteralPath (Join-Path $projectRoot 'app/build.gradle') -Raw
+if ($gradle -notmatch "versionName '([0-9A-Za-z.-]+)'") { throw 'Android version unavailable.' }
+$destination = Join-Path $projectRoot ('releases/Resonance-Android-'+$Matches[1]+'-source.zip')
 $files = @('.gitignore','README.md','build.gradle','gradle.properties','settings.gradle','gradlew','gradlew.bat','tools/build.ps1','tools/setup-sdk.ps1','tools/package-source.ps1') | ForEach-Object { Get-Item -LiteralPath (Join-Path $projectRoot $_) }
 foreach ($directory in @('app/src','web','shared','gradle')) {
     $files += Get-ChildItem -LiteralPath (Join-Path $projectRoot $directory) -Recurse -File

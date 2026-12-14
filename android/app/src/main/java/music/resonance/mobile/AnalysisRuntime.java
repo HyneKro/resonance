@@ -4,15 +4,9 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
 
-/** The standalone analyzer needs the same shared libraries as the downloader. */
+/** Keep obsolete decoder errors out of the new measurement queue. */
 final class AnalysisRuntime {
-    static final int REVISION=2;
-    static String libraryPath(File noBackup,File nativeLibraries){
-        File packages=new File(noBackup,"youtubedl-android/packages");
-        return new File(packages,"python/usr/lib").getAbsolutePath()+File.pathSeparator+
-            new File(packages,"ffmpeg/usr/lib").getAbsolutePath()+File.pathSeparator+
-            new File(packages,"aria2c/usr/lib").getAbsolutePath()+File.pathSeparator+nativeLibraries.getAbsolutePath();
-    }
+    static final int REVISION=3;
     static String savedError(JSONObject error,String stamp){return error.optInt("engineRevision")==REVISION&&stamp.equals(error.optString("stamp"))?error.optString("message"):"";}
     static String failure(File log,int exitCode){
         String detail="";

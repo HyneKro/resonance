@@ -15,11 +15,11 @@ const count=v=>Math.max(0,Number(v)||0);
 export function activityRows(status={},local={}){
  const definitions=[
   ['scan','Music folders','Scans run when folders are connected or refreshed.'],
-  ['sync','Playlist downloads','Choose songs in Playlist downloads to start.'],
+  ['sync','Import playlist','Match exported titles to your local music.'],
   ['enrich','Artists & releases','Looks up missing details when requested.'],
   ['genres','Genre discovery','Find missing or suggested genres.'],
   ['covers','Cover artwork','Prepared as music is added.'],
-  ['analysis','Sound preparation','Loudness and silent edges are measured locally.'],
+  ['analysis','Sound preparation','Uses local audio measurements when available.'],
   ['character','Track character','Sound details are prepared gradually.'],
   ['lyrics','Lyrics','Checked for selected songs, not the entire library at once.'],
  ];

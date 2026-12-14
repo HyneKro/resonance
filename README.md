@@ -67,7 +67,7 @@ Catalogue coverage is imperfect. Repost channels, ambiguous titles and unusual r
 <details>
 <summary><strong>Playback with care</strong> — loudness leveling, listening edits and EQ</summary>
 
-Optional loudness leveling aims for a shared overall song loudness while preserving dynamics within the recording. Peak protection can limit gain. Silent-edge skipping marks skipped portions on the timeline; manual start/end points handle intros and outros without changing files. EQ and visual-sync adjustments are available; experimental crossfade is Windows-only.
+Existing loudness measurements still work. Android uses its system decoder for new waveforms and silence detection. New Android tracks play without an automatic loudness adjustment. On Windows, new measurements require a separately installed FFmpeg executable. Set the RESONANCE_ANALYSIS_FFMPEG environment variable to its absolute path before launching the player. Manual listening edits remain available.
 
 [Sound guide](https://hynekro.github.io/resonance/guide.html#sound)
 
@@ -85,11 +85,11 @@ Lyrics and timing depend on the recording and source. No recognition model is do
 </details>
 
 <details>
-<summary><strong>Playlist imports</strong> — YouTube, Spotify and Deezer</summary>
+<summary><strong>Playlist imports</strong> — match exports to your music</summary>
 
-Add supported public playlists, check for new entries and review recording matches before downloading. Spotify and Deezer supply playlist metadata; downloaded audio comes from your selected YouTube match, not those services. Genuine unavailable recordings can be matched to alternate uploads or music videos. Availability varies; use recordings you have permission to download.
+In Library, add a music folder and choose **Import playlist**. Pick a CSV, TSV, M3U or M3U8 export or paste one artist – title per line. Review the matches and choose **Create playlist**. The first occurrence of each match stays in order. Missing and ambiguous songs are listed for review. Saved provider IDs can match older tracks, including Video ID columns from YouTube Takeout. A link alone cannot add audio.
 
-[Import guide and limitations](https://hynekro.github.io/resonance/guide.html#imports)
+This edition plays local files. Earlier downloads and playlists stay on your device. Online playlist checks and music downloads are disabled.
 
 </details>
 
@@ -110,7 +110,7 @@ Sona is the default optional companion, with additional appearances. Windows can
 
 Both apps check GitHub for updates. Windows installs when you choose **Restart & update**; Android requires its system installer confirmation. Your library and settings are preserved. Windows automatically removes obsolete completed update files while retaining one rollback backup.
 
-Local playback and sound measurements stay on the device. Online artwork, lyric and metadata lookups send song/artist search terms to providers. Downloads contact their source; update checks contact GitHub. **Transfer settings** moves shared preferences, playlist links and supported song customizations through a small file you export and import yourself. It does not move music or listening history, and there is no automatic PC-to-phone library sync. Keep exported files private: they contain your preferences and song/playlist details.
+Local playback and sound measurements stay on the device. Online artwork, lyric and metadata lookups send song/artist search terms to providers. Update checks contact GitHub. **Transfer settings** moves shared preferences, playlist links and supported song customizations through a small file you export and import yourself. It does not move music or listening history, and there is no automatic PC-to-phone library sync. Keep exported files private: they contain your preferences and song/playlist details.
 
 When reporting an issue, remove personal paths, names and playlist links from screenshots or diagnostics. Never upload library databases, cookies or credentials. See [privacy and help](https://hynekro.github.io/resonance/guide.html#privacy).
 
@@ -141,4 +141,4 @@ npm start
 
 Automated tests and browser previews do not guarantee physical-device performance. Version-specific validation and limitations are recorded in the [release notes](docs/release-notes/).
 
-Artwork and dependency notices are available in the app's Credits. The licensed skybox is included only in authorized app builds; public source builds use a procedural fallback. Personal music, databases, credentials, signing keys and used portable folders must never be committed or distributed.
+The [ISC license](LICENSE) covers original Resonance code. [Licensing and component notices](docs/LICENSING.md) explain the separate treatment of artwork, Sona, branding and dependencies. Current builds use a procedural sky. Keep personal music, databases, credentials, signing keys and used portable folders private.

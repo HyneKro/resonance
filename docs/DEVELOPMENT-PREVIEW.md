@@ -1,21 +1,23 @@
-# Listening stats and queue search
+# Sona and local playlist imports
 
-Windows 1.26.3-dev.6 and Android 0.26.3-dev.6 are test builds.
+Windows 1.26.4-dev.1 and Android 0.26.4-dev.1 (121) are development builds.
 
 ## Try it
 
-1. Open Library and choose Listening stats. The chart uses listening time saved on this device for songs still available in the library. Each recording contributes to the full artist credit and its first genre. The list ranks songs, artists and genres by listening time. Choose a row to play it, or play up to 25 of your most listened-to songs.
-2. In Library or Queue, combine words in any order. Search without accents, put a phrase in double quotes, or narrow it with artist:, title:, album: or genre:. For example, try `artist:"Maya Vale" light` with an artist from your own library.
-3. Open Queue and search for a song farther down the list. Windows offers Play next on matching upcoming songs. Find playing clears the queue search. Android searches Up next and History separately and shows 60 rows at a time.
-4. On Android, choose Favorites or a collection, then use Sort & filter to choose a genre. The choices now work together. On Windows, check that a saved playlist plays in its saved order under the default sort.
-5. Play part of a long mix, switch songs and look for the resume time in Library. A mix within 15 seconds of the end starts again from the beginning.
+1. Enable Sona in Visual settings. Old appearance choices fall back to Sona. The floating controls and your position preferences remain available.
+2. In Library, add a music folder and choose **Import playlist**. Pick a CSV, TSV, M3U or M3U8 export or paste one artist – title per line. Review the matches and choose **Create playlist**. The first occurrence of each match stays in order. Missing and ambiguous songs are listed for review. Saved provider IDs can match older tracks, including Video ID columns from YouTube Takeout. A link alone cannot add audio.
+3. Play a song saved by an earlier release. Your local audio and playlists remain available. Automatic playlist checks, recording searches for downloads and online music downloads are disabled.
+4. Look at Constellation. This build renders its own sky.
+5. Existing loudness measurements still work. Android uses its system decoder for new waveforms and silence detection. New Android tracks play without an automatic loudness adjustment. On Windows, new measurements require a separately installed FFmpeg executable. Set the RESONANCE_ANALYSIS_FFMPEG environment variable to its absolute path before launching the player. Manual listening edits remain available.
 
 ## Installation
 
-An existing channel-aware development build can use Settings → App updates → Check for updates. Ordinary installations continue to receive approved releases only.
+Existing development installations can use Settings → App updates → Check for updates. Ordinary clients stay on the ordinary channel.
 
 For a first Windows test, extract the ZIP into its own folder and launch Resonance.exe. It starts with an empty portable library. Keep the data folder in that test installation private.
 
-On Android, this signed ARM64 APK updates the existing Resonance installation in place. Keep your data by installing over the app. Do not uninstall. Android asks you to confirm installation. To switch back, install a later approved release with a higher version code.
+On Android, this signed ARM64 APK updates the existing Resonance installation in place. Install it over the app and confirm the system prompt. Do not uninstall. To switch back, install a later approved release with a higher version code.
 
-The statistics use existing local counters. They do not reconstruct past dates, combine devices or include desktop audio capture. A play count is credited after a listening threshold, so a short listen can add time without adding a play.
+## Licenses
+
+The original code has an ISC license. Sona, artwork and branding are separate. The packages include dependency notices. On Windows see resources/app/public/licenses and the Electron and Chromium notices beside the executable. On Android open the open-source credits.

@@ -1,25 +1,16 @@
 import {downloadFailure,fallbackCandidates,recordingQueries,reviewRecordings} from './public/recording-fallback.js';
 import {catalogEntries} from './spotify.mjs';
 import {readDeezerPlaylist} from './deezer.mjs';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { classifyEntry } from './metadata.mjs';
 
 export class PlaylistSync {
-  constructor(library) {this.lib=library;this.job={running:false,phase:'idle',message:'Ready to check your playlists',done:0,total:0,errors:[]};this.child=null;this.cancelled=false;this.coverJob={running:false,done:0,total:0};this.preview=library.getSetting('syncPreview')||null;}
-  executable(){return path.join(this.lib.root,'tools','yt-dlp.exe');}
-  run(args,onLine,timeout=180000) {
-    return new Promise((resolve,reject)=>{
-      const p=spawn(this.executable(),['--ignore-config','--no-colors','--no-warnings',...args],{windowsHide:true});this.child=p;let output='',error='',pending='';
-      const timer=setTimeout(()=>{p.kill();reject(Error('YouTube request timed out. Please retry.'));},timeout);
-      p.stdout.on('data',d=>{output+=d;pending+=d;let i;while((i=pending.indexOf('\n'))>=0){onLine?.(pending.slice(0,i));pending=pending.slice(i+1);}if(output.length>50e6){p.kill();reject(Error('Playlist response too large'));}});
-      p.stderr.on('data',d=>{error=(error+d).slice(-12000);});p.on('error',e=>{clearTimeout(timer);reject(e);});
-      p.on('close',code=>{clearTimeout(timer);if(this.child===p)this.child=null;if(this.cancelled)reject(Error('Cancelled'));else if(code!==0)reject(Error(error.trim()||`yt-dlp exited with ${code}`));else resolve(output);});
-    });
-  }
-  cancel(){this.spotifyAbort?.abort();this.cancelled=true;this.job.message='Stopping after the current operation…';if(this.child){if(process.platform==='win32')spawn('taskkill',['/pid',String(this.child.pid),'/T','/F'],{windowsHide:true});else this.child.kill();}}
+  constructor(library) {this.lib=library;this.job={running:false,phase:'idle',message:'Local playlist import',done:0,total:0,errors:[]};this.cancelled=false;this.coverJob={running:false,done:0,total:0};this.preview=library.getSetting('syncPreview')||null;}
+  // Keep old local playlists and cached choices readable without executing legacy tools.
+  async run(){throw Error('Online downloads are unavailable. Import an exported playlist instead.');}
+  cancel(){this.spotifyAbort?.abort();this.cancelled=true;this.job.message='Stopping after the current operation…';}
   async check(){
     if(this.job.running)return;this.cancelled=false;this.spotifyAbort=new AbortController();this.job={running:true,phase:'checking',message:'Reading connected playlists…',done:0,total:this.lib.config.sources.filter(s=>s.playlist).length,errors:[]};
     const entries=[],sources=[];
@@ -118,7 +109,6 @@ export class PlaylistSync {
       try{await fsp.access(source.path,fs.constants.W_OK);
         const nodeRuntime=fs.existsSync(path.join(this.lib.root,'tools','node.exe'))?path.join(this.lib.root,'tools','node.exe'):process.execPath;
         const args=['--no-playlist','--windows-filenames','--no-overwrites','--continue','--newline','--no-simulate','--progress','--print','after_move:RESONANCE_FILE %(filepath)j','--socket-timeout','25','--retries','3','--fragment-retries','3','--js-runtimes',`node:${nodeRuntime}`,'-f','bestaudio/best','-x','--audio-format',this.lib.config.downloadFormat==='flac'?'flac':'best','--embed-metadata','--write-info-json','--write-thumbnail','--convert-thumbnails','jpg','--download-archive',path.join(this.lib.dataDir,'downloads.txt'),'-o',path.join(source.path,'%(title).170B [%(id)s].%(ext)s'),'--progress-template','download:PROGRESS %(progress._percent_str)s %(progress._speed_str)s ETA %(progress._eta_str)s',`https://www.youtube.com/watch?v=${entry.id}`];
-        if(fs.existsSync(path.join(this.lib.root,'tools','ffmpeg.exe')))args.unshift('--ffmpeg-location',path.join(this.lib.root,'tools'));
         let completedFile='';const onLine=line=>{if(line.startsWith('PROGRESS '))this.job.progress=line.slice(9).trim();else if(line.startsWith('RESONANCE_FILE '))try{completedFile=JSON.parse(line.slice(15));}catch{}};
         try{await this.run(args,onLine,7200000);}catch(error){
           if(this.cancelled||downloadFailure(error.message)!=='unavailable')throw error;

@@ -2,19 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {COMPANION_APPEARANCES,companionAppearance,appearanceCell} from '../public/companion-appearances.js';
+import {COMPANION_APPEARANCES,companionAppearance} from '../public/companion-appearances.js';
 import {DanceMotion,SONA_ROUTINES,clipDurations} from '../public/companion-motion.js';
 import {preferencesWithDefaults} from '../public/default-preferences.js';
 import {startServer} from '../server.mjs';
 
-test('all selectable appearances have identical bundled PC/Android artwork and safe saved IDs',async()=>{
- assert.equal(COMPANION_APPEARANCES.length,30);assert.equal(new Set(COMPANION_APPEARANCES.map(a=>a.id)).size,30);
- assert.equal(preferencesWithDefaults().companionAppearance,'sona');
- for(const value of [null,'../../config.json','https://example.com/a.webp','shrek',{},3])assert.equal(companionAppearance(value),'sona');
- for(const a of COMPANION_APPEARANCES){assert.equal(preferencesWithDefaults({companionAppearance:a.id}).companionAppearance,a.id);const pc=await fs.readFile('public'+a.src),android=await fs.readFile('android/shared'+a.src);assert.deepEqual(pc,android,a.id);assert.ok(pc.length>1000);}
- for(let row=0;row<13;row++)for(let frame=0;frame<(row<8?12:8);frame++)assert.ok(appearanceCell(row,frame)>=0&&appearanceCell(row,frame)<120);
- assert.equal(new Set(Array.from({length:8},(_,row)=>Array.from({length:12},(_,frame)=>appearanceCell(row,frame))).flat()).size,96);
- assert.equal(appearanceCell(12,0),96);assert.equal(appearanceCell(11,7),96);
+test('Sona is the only addressable artwork and retired selections retain user choices',async()=>{
+ assert.deepEqual(COMPANION_APPEARANCES.map(a=>a.id),['sona']);
+ for(const value of [null,'../../config.json','https://example.com/a.webp','kirby','miku',{},3]){
+  assert.equal(companionAppearance(value),'sona');
+  for(const on of [false,true]){
+   const prefs=preferencesWithDefaults({companionAppearance:value,danceCompanion:on,danceDesignVersion:2,dancePosition:{x:.5,y:.6}});
+   assert.equal(prefs.companionAppearance,'sona');
+   assert.equal(prefs.danceCompanion,on);assert.deepEqual(prefs.dancePosition,{x:.5,y:.6});
+  }
+ }
+ const [a]=COMPANION_APPEARANCES;
+ assert.deepEqual(await fs.readFile('public'+a.src),await fs.readFile('android/shared'+a.src));
+ for(const dir of ['public','android/shared']){
+  assert.deepEqual(await fs.readdir(dir+'/companions').catch(e=>{if(e.code!=='ENOENT')throw e;return []}),[]);
+  await assert.rejects(fs.access(dir+'/companion-picker.js'),{code:'ENOENT'});
+ }
+ for(const file of ['public/atmosphere-ui.js','android/web/mobile.js'])assert.doesNotMatch(await fs.readFile(file,'utf8'),/companion-picker|data-companion-options|companionAppearance/);
 });
 
 test('every appearance skips the retired two-step and completes each remaining dance three times',()=>{
@@ -41,22 +50,23 @@ test('every appearance skips the retired two-step and completes each remaining d
  }
 });
 
-test('guest dance timing resumes its current frame after playback pauses',()=>{
+test('Sona dance timing resumes its current frame after playback pauses',()=>{
  const motion=new DanceMotion();motion.setAppearance('miku');
  let before;for(let i=0;i<64;i++)before=motion.update(1/120,{active:true});
  for(let i=0;i<120;i++)motion.update(1/120,{active:false});
  const resumed=motion.update(0,{active:true});assert.equal(resumed.row,before.row);assert.equal(resumed.frame,before.frame);
- motion.setAppearance('creeper');const changed=motion.update(0,{active:true});assert.equal(changed.frame,0);assert.equal(changed.name,'side-sway');
+ motion.setAppearance('creeper');const changed=motion.update(0,{active:true});assert.equal(changed.frame,resumed.frame);assert.equal(changed.name,resumed.name);
 });
 
-test('appearance survives restart and invalid API updates preserve the chosen mascot',async()=>{
+test('retired IDs cannot survive API patches or a restart',async()=>{
  await fs.mkdir('test-output/release-work',{recursive:true});
  const dataDir=await fs.mkdtemp(path.resolve('test-output/release-work/mascot-api-'));let service=await startServer({port:0,dataDir,autoScan:false});
  const close=async()=>{service.server.closeAllConnections();await new Promise(r=>service.server.close(r));service.lib.close();};
  const patch=async preferences=>(await(await fetch(service.url+'/api/config',{method:'POST',headers:{'Content-Type':'application/json','X-Resonance-Token':service.token},body:JSON.stringify({preferences})})).json()).preferences;
  try{
-  assert.equal((await patch({companionAppearance:'miku'})).companionAppearance,'miku');assert.equal((await patch({companionAppearance:'../../elsewhere'})).companionAppearance,'miku');
-  await close();service=await startServer({port:0,dataDir,autoScan:false});const library=await(await fetch(service.url+'/api/library')).json();assert.equal(library.config.preferences.companionAppearance,'miku');
+  assert.equal((await patch({companionAppearance:'miku'})).companionAppearance,'sona');assert.equal((await patch({companionAppearance:'../../elsewhere'})).companionAppearance,'sona');
+  await close();service=await startServer({port:0,dataDir,autoScan:false});const library=await(await fetch(service.url+'/api/library')).json();assert.equal(library.config.preferences.companionAppearance,'sona');
+  assert.equal((await fetch(service.url+'/companions/kirby.webp')).status,404);
   assert.equal((await patch({companionAppearance:'sona'})).companionAppearance,'sona');
  }finally{await close();}
 });

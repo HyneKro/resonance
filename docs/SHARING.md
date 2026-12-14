@@ -88,4 +88,4 @@ Put new release-specific extracted apps and temporary verification profiles unde
 
 ## Local development
 
-Git tracks source history. Generated ZIPs/APKs are stored in GitHub Releases, not commits. The original approved checkpoint remains local and unchanged. A fresh source checkout starts with no personal music sources. Optional Windows download tools in `tools/` must be obtained from their official providers. Generated Sona sprites are included; rebuilding them also needs the original artwork inputs and `sharp` (or `RESONANCE_SHARP_PATH`).
+Git tracks source history. Generated ZIPs/APKs are stored in GitHub Releases, not commits. The original approved checkpoint remains local and unchanged. A fresh source checkout starts with no personal music sources. The local edition excludes download tools. See [licensing and packaging](LICENSING.md) for the Electron source archive and component checks. Generated Sona sprites are included; rebuilding them also needs the original artwork inputs and `sharp` (or `RESONANCE_SHARP_PATH`).
