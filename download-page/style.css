@@ -484,6 +484,67 @@ nav a:hover,.text-link:hover {
   margin:22px 0 0;
   text-align:center
 }
+.community-note {
+  margin:12px 0 0;
+  text-align:center
+}
+.community {
+  display:grid;
+  grid-template-columns:1fr 1.24fr;
+  gap:clamp(28px,5vw,76px);
+  align-items:center
+}
+.community figure {
+  margin:0
+}
+.community img {
+  width:100%;
+  border-radius:18px
+}
+.community figcaption {
+  display:flex;
+  justify-content:space-between;
+  color:var(--muted);
+  margin-top:12px;
+  font-size:12px
+}
+.community-copy>p:not(.eyebrow),.support p {
+  color:var(--muted);
+  max-width:440px;
+  margin:20px 0;
+  font-size:15px
+}
+.community-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:16px 24px
+}
+.support {
+  border-top:1px solid var(--line);
+  margin-top:30px;
+  padding-top:22px
+}
+.support h3 {
+  font-size:23px
+}
+.support p {
+  margin:8px 0 12px;
+  font-size:14px
+}
+.support .text-link {
+  color:var(--mint);
+  font-weight:600
+}
+.roadmap h2 {
+  margin-bottom:40px
+}
+.roadmap .feature-mark {
+  font-family:inherit;
+  letter-spacing:.04em;
+  font-size:13px;
+  color:var(--mint)
+}
 .faq {
   display:grid;
   grid-template-columns:1fr 1.5fr;
@@ -748,8 +809,17 @@ footer nav {
     gap:16px;
     font-size:11px
   }
-  .site-header nav>a:first-child {
+  .site-header nav>a:first-child,.site-header .community-link {
     display:none
+  }
+  .community {
+    grid-template-columns:1fr
+  }
+  .community figure {
+    grid-row:1
+  }
+  .community-note {
+    text-align:left
   }
   .nav-download {
     padding:9px 15px

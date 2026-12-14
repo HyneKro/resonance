@@ -22,7 +22,7 @@
   <div class="page">
     <header class="site-header">
       <a class="brand" href="./" aria-label="Resonance home">{{BRAND}}</a>
-      <nav aria-label="Main navigation"><a href="#experience">The experience</a><a href="./guide.html">Feature guide</a><a class="nav-download" href="#downloads">Download <span aria-hidden="true">↓</span></a></nav>
+      <nav aria-label="Main navigation"><a href="#experience">The experience</a><a href="./guide.html">Feature guide</a><a class="community-link" href="#community">Community</a><a class="nav-download" href="#downloads">Download <span aria-hidden="true">↓</span></a></nav>
     </header>
     <main id="main">
       <section class="hero" aria-labelledby="headline">
@@ -91,6 +91,32 @@
           </article>
         </div>
         <p class="download-note">Bring your own music. No songs are included. Android is a preview; features and device behavior are still being refined.</p>
+        <p class="community-note"><a class="text-link" href="#community">Support Resonance &amp; join the community ↓</a></p>
+      </section>
+      <section class="section community" id="community" aria-labelledby="community-title">
+        <div class="community-copy">
+          <p class="eyebrow">The Resonance community</p>
+          <h2 id="community-title">What would you<br><em>play here?</em></h2>
+          <p>Pick a track for the sunset in Afterglow. Tell us which song you’d play, suggest a new visual world or help test the Android preview.</p>
+          <div class="community-actions">
+            <a class="button primary" href="https://github.com/HyneKro/resonance/discussions">Join the discussion ↗</a>
+            <a class="text-link" href="#roadmap">See the roadmap ↓</a>
+          </div>
+          {{SUPPORT}}
+        </div>
+        <figure>
+          <img src="./media/afterglow.jpg" width="1200" height="720" loading="lazy" alt="A glowing sunset over the palm-lined highway in the Afterglow visualizer.">
+          <figcaption>Afterglow <span>Visualizer study</span></figcaption>
+        </figure>
+      </section>
+      <section class="section roadmap" id="roadmap" aria-labelledby="roadmap-title">
+        <p class="eyebrow">Roadmap</p>
+        <h2 id="roadmap-title">Help choose <em>what’s next.</em></h2>
+        <div class="feature-grid">
+          <article><span class="feature-mark">Available now</span><h3>Rediscover your favorites</h3><p>Open Listening stats in your library to revisit your top 25 and see which artists and genres you play most.</p><a href="#downloads">Get the latest release ↓</a></article>
+          <article><span class="feature-mark">Testing</span><h3>Android playback</h3><p>Try resuming a long mix or searching a large queue. If something goes wrong, include your app version and leave private song or folder names out.</p><a href="https://github.com/HyneKro/resonance/issues/new?template=bug_report.yml">Report a problem ↗</a></article>
+          <article><span class="feature-mark">Open for ideas</span><h3>A new visual world</h3><p>What should happen when the bass hits or a song fades out? Describe the scene you’d love to see in the player.</p><a href="https://github.com/HyneKro/resonance/discussions/categories/ideas">Share an idea ↗</a></article>
+        </div>
       </section>
       <section class="section faq" aria-labelledby="faq-title">
         <div><p class="eyebrow">Before you press play</p><h2 id="faq-title">A few good<br><em>questions.</em></h2><a class="text-link" href="./guide.html#privacy">Privacy & platform details ↗</a></div>

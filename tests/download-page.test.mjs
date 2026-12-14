@@ -83,3 +83,21 @@ test('rendered buttons work without JavaScript and match the verified release as
   const stable = latestDownloads([release('pc', '1.1.4'), release('android', '1.0.0')]);
   assert.ok(!renderPage(template, stable).includes('<small>PREVIEW</small>'));
 });
+
+test('community and roadmap work with or without a funding link, with no tracking embed', async () => {
+  const template = await fs.readFile(new URL('../download-page/index.html', import.meta.url), 'utf8');
+  const latest = latestDownloads([release('pc', '1.26.3'), release('android', '0.26.3-preview')]);
+  const plain = renderPage(template, latest);
+  assert.match(plain, /id="community"/);
+  assert.match(plain, /id="roadmap"/);
+  assert.ok(plain.includes('href="https://github.com/HyneKro/resonance/discussions"'));
+  assert.doesNotMatch(plain, /ko-fi\.com|id="support"/);
+  const funded = renderPage(template, latest, '# other providers\r\nko_fi: test_recipient\r\n');
+  assert.equal(funded.match(/ko-fi\.com/g)?.length, 1);
+  assert.ok(funded.includes('href="https://ko-fi.com/test_recipient" rel="noreferrer"'));
+  assert.doesNotMatch(funded, /<iframe|<script|<form|<input/);
+  assert.deepEqual(funded.match(/class="download-button" href="[^"]+"/g), plain.match(/class="download-button" href="[^"]+"/g));
+  for (const bad of ['ko_fi: https://example.com', 'ko_fi: name?param', 'ko_fi: a\nko_fi: b', 'ko_fi: a" onclick="alert(1)']) {
+    assert.throws(() => renderPage(template, latest, bad), /Ko-fi username/);
+  }
+});

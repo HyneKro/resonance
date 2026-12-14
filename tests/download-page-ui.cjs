@@ -28,6 +28,10 @@ app.whenReady().then(async()=>{
     await run(`document.querySelector('summary').focus()`);win.webContents.debugger.attach('1.3');await win.webContents.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});await win.webContents.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});win.webContents.debugger.detach();await pause(100);assert.equal(await run(`document.querySelector('details').open`),true,'FAQ keyboard activation');
     await run(`document.querySelector('#downloads').scrollIntoView({behavior:'instant'})`);await pause(120);
     if(w===1440||w===390)fs.writeFileSync(path.join(out,'downloads-'+w+'.png'),(await win.webContents.capturePage()).toPNG());
+    await run(`document.querySelector('#community').scrollIntoView({behavior:'instant'})`);await pause(120);
+    assert.equal(await run(`document.querySelector('#community .button').href`),'https://github.com/HyneKro/resonance/discussions');
+    assert.equal(await run(`document.querySelector('.community-actions .text-link').hash`),'#roadmap');
+    if(w===1440||w===390)fs.writeFileSync(path.join(out,'community-'+w+'.png'),(await win.webContents.capturePage()).toPNG());
     const guide=await run(`document.querySelector('a[href="./guide.html#lyrics"]').href`);await win.loadURL(guide);assert.equal(await run(`!!document.querySelector(location.hash)`),true,'deep guide link');
    }
   }

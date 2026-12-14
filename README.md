@@ -6,6 +6,7 @@
 <p align="center">
   <a href="https://hynekro.github.io/resonance/#downloads"><strong>Download the app</strong></a> ·
   <a href="https://hynekro.github.io/resonance/guide.html">Explore the features</a> ·
+  <a href="https://github.com/HyneKro/resonance/discussions">Community</a> ·
   <a href="https://github.com/HyneKro/resonance/releases">Release notes</a> ·
   <a href="https://github.com/HyneKro/resonance/issues">Report an issue</a>
 </p>
@@ -112,6 +113,14 @@ Both apps check GitHub for updates. Windows installs when you choose **Restart &
 Local playback and sound measurements stay on the device. Online artwork, lyric and metadata lookups send song/artist search terms to providers. Downloads contact their source; update checks contact GitHub. **Transfer settings** moves shared preferences, playlist links and supported song customizations through a small file you export and import yourself. It does not move music or listening history, and there is no automatic PC-to-phone library sync. Keep exported files private: they contain your preferences and song/playlist details.
 
 When reporting an issue, remove personal paths, names and playlist links from screenshots or diagnostics. Never upload library databases, cookies or credentials. See [privacy and help](https://hynekro.github.io/resonance/guide.html#privacy).
+
+## Support Resonance
+
+What would you play on a drive through Afterglow? Share a song title and your favorite visualizer in [GitHub Discussions](https://github.com/HyneKro/resonance/discussions). English and French are both welcome. Please keep music files, private playlists and personal details off the public forum.
+
+- [Suggest a visual world](https://github.com/HyneKro/resonance/discussions/categories/ideas) or [ask for help](https://github.com/HyneKro/resonance/discussions/categories/q-a).
+- [Report a bug](https://github.com/HyneKro/resonance/issues/new?template=bug_report.yml) with the platform, app version and steps that reproduce it.
+- [See the roadmap and ways to support the project](https://hynekro.github.io/resonance/#community). All player features are free.
 
 ## For contributors and curious minds
 

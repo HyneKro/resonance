@@ -1,0 +1,27 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and French are welcome. Tell us about the moment that made you wish Resonance did something differently.
+        For a bug, please [open an issue](https://github.com/HyneKro/resonance/issues/new?template=bug_report.yml).
+  - type: textarea
+    id: experience
+    attributes:
+      label: What would you like to hear, see or do?
+      placeholder: When the track goes quiet, I’d like the city lights in Afterglow to slowly dim.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where would you use it?
+      options:
+        - Both platforms
+        - Windows
+        - Android
+        - Website
+  - type: textarea
+    id: detail
+    attributes:
+      label: Anything else that would help?
+      description: A sketch or a short example is welcome. Leave out personal library data and private playlist links.

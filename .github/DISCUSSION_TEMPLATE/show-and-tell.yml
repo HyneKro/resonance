@@ -1,0 +1,18 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share a favorite listening moment in English or French. A song title and artist are enough.
+        Please leave out audio files, private playlists, file paths and personal information.
+  - type: input
+    id: pairing
+    attributes:
+      label: Track and scene
+      placeholder: Song title by artist, with Afterglow
+  - type: textarea
+    id: story
+    attributes:
+      label: What made it click?
+      description: Tell us about the song, your visual settings or something you made with Resonance.
+    validations:
+      required: true
