@@ -59,7 +59,7 @@ test('a Topic failure searches music videos as a last resort and saves audio wit
  const {sync,lib}=await fixture(t),queries=[];sync.preview.entries[0].channel='Mira - Topic';
  const clip={id:'BBBBBBBBBBB',title:'Mira - Moonlight (Official Music Video) [4K]',channel:'MiraVEVO',duration:213};
  sync.run=async args=>{const target=args.at(-1);if(target.endsWith('v=AAAAAAAAAAA'))throw Error('Video unavailable');if(target.startsWith('ytsearch8:')){queries.push(target);return JSON.stringify({entries:target.endsWith('official music video')?[clip]:[]});}
-  assert.ok(target.endsWith('v=BBBBBBBBBBB'));assert.equal(args[args.indexOf('-f')+1],'bestaudio/best');assert.ok(args.includes('-x'));assert.equal(args[args.indexOf('--audio-format')+1],'best');return '';
+  assert.ok(target.endsWith('v=BBBBBBBBBBB'));assert.equal(args[args.indexOf('-f')+1],'bestaudio[ext=m4a]/bestaudio[ext=webm]');assert.ok(!args.includes('-x'));assert.equal(args[args.indexOf('--fixup')+1],'never');return '';
  };
  lib.scan=async()=>lib.save({id:'local',youtubeId:clip.id,sourceId:'s',available:true});
  await sync.download(['s:AAAAAAAAAAA']);assert.equal(sync.job.downloaded,1);assert.equal(queries.length,3);assert.match(queries[2],/Mira Moonlight official music video$/);

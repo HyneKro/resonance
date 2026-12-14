@@ -17,7 +17,11 @@ try {
     foreach ($file in $files) {
         $relative = [IO.Path]::GetRelativePath($projectRoot,$file.FullName).Replace('\','/')
         if ($relative.StartsWith('../')) { throw 'Source file is outside the Android project.' }
-        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$file.FullName,'Resonance-Android/'+$relative,[IO.Compression.CompressionLevel]::Optimal) | Out-Null
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$file.FullName,'Resonance-Android/android/'+$relative,[IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+    $root=Split-Path $projectRoot -Parent
+    foreach($part in @('scripts/playlist-bundle.mjs','scripts/playlist-inputs.json','scripts/playlist-build.py','scripts/playlist-launcher.c','docs/PLAYLIST-BUILD.md','docs/LICENSING.md','LICENSE')){
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $root $part),'Resonance-Android/'+$part,[IO.Compression.CompressionLevel]::Optimal) | Out-Null
     }
 } finally { $zip.Dispose(); $stream.Dispose() }
 Get-Item -LiteralPath $destination | Select-Object Name,Length

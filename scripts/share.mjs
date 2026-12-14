@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {resedit} from '../node_modules/@electron/packager/dist/resedit.js';
+import {playlistBundle} from './playlist-bundle.mjs';
 import {writeDesktopNotices} from './desktop-notices.mjs';
 const root=process.cwd(),runtime=path.resolve(process.env.RESONANCE_RUNTIME_DIR||path.join(root,'desktop-build','Resonance-win32-x64'));
 const stamp=new Date().toISOString().replace(/[:.]/g,'-');
@@ -19,6 +20,7 @@ const pkg=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));d
 await fs.writeFile(path.join(appDir,'package.json'),JSON.stringify(pkg,null,2));
 await fs.writeFile(path.join(appDir,'config.json'),JSON.stringify({sources:[],downloadFormat:'best',autoEnrich:false,autoGenres:false},null,2));
 await writeDesktopNotices(root,appDir);
+await playlistBundle('windows',appDir);
 await fs.writeFile(path.join(destination,'portable.flag'),'Resonance portable library\n');
 await fs.writeFile(path.join(destination,'START HERE.txt'),`RESONANCE
 
@@ -27,7 +29,7 @@ This build uses a procedural sky and Sona as its only companion. Find the code l
 Extract the whole folder to a writable location on your Windows computer.
 Open Resonance.exe. App updates are checked and downloaded automatically from github.com/HyneKro/resonance. Go to Settings → App updates to restart and install when ready. You can disable automatic checks/downloads there, or install a new portable ZIP manually. Your data folder stays intact. Keep it when updating; do not send your used data folder to anyone.
 
-Choose Library → Add music to add a local folder or M3U file. Import playlist matches CSV, M3U or pasted song lists to your own files. Review the matches before saving. Online music downloads are unavailable in this edition.
+Choose Library → Add music to add a local folder or M3U file. Import playlist matches CSV, M3U or pasted song lists to your own files. Review the matches before saving. Update playlists checks online sources. Save only recordings you are authorized to download. The bundled engine saves audio streams without converting videos or re-encoding songs. Update Resonance to update the engine.
 
 Music files play from their original locations. Artwork, metadata, listening history and
 settings are saved locally in the data folder next to Resonance.exe.

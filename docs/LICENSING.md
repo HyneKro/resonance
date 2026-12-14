@@ -6,9 +6,9 @@ Copyright 2026 HyneKro. [ISC](../LICENSE) covers original Resonance code. Keep t
 
 That grant excludes Sona, illustrations, sprites, branding, logos, screenshots, music, artwork supplied by users or services, and third-party material. No separate permission to redistribute those assets is granted by this code license. Use your own artwork or obtain permission when distributing a fork. The owner should retain provenance and permissions for any artwork used to promote or distribute the player.
 
-## Local playback edition
+## Playlist engine and artwork
 
-Only Sona is selectable. The guest sheets, alternate picker, prompts and generation tools have been removed from this source revision. The procedural sky replaces the privately licensed panorama. Neither package includes the previous yt-dlp downloader or standalone FFmpeg tools. The Android package also excludes the downloader service and its Python, QuickJS and FFmpeg dependencies. Previously saved music and playlists stay local. Optional metadata, artwork, lyrics and app updates still use their respective services.
+Sona is the sole companion. The procedural sky replaces the privately licensed panorama. Both packages contain the same pinned upstream yt-dlp zipimport release. Each platform includes Playlist-libraries.txt and a separate [source bundle and build guide](PLAYLIST-BUILD.md). Music downloads require authorization independently of the software licenses.
 
 ## Windows
 
@@ -16,11 +16,11 @@ Only Sona is selectable. The guest sheets, alternate picker, prompts and generat
 - See [Electron 44.7.0 DEPS](https://github.com/electron/electron/blob/v44.7.0/DEPS), [Chromium 152.0.7977.130 DEPS](https://chromium.googlesource.com/chromium/src/+/152.0.7977.130/DEPS) and the [pinned FFmpeg tree](https://chromium.googlesource.com/chromium/third_party/ffmpeg/+/2b68d2babae73714846961fb0ee47e3b3d2e39a9/). Follow the [Electron Windows build instructions](https://www.electronjs.org/docs/latest/development/build-instructions-windows) at this tag. The upstream [FFmpeg patch list](https://github.com/electron/electron/tree/v44.7.0/patches/ffmpeg) concerns macOS library paths.
 - The portable ZIP includes the FFmpeg source archive, build files and Electron patch in resources/app/public/licenses. [The packaging script](../scripts/desktop-notices.mjs) verifies hashes and locks these to the shipped runtime. It can fetch the inputs on the build machine or reuse the verified test-output/ffmpeg-source cache. Review versions, patches and hashes with each Electron upgrade. Do not remove the media library or notices from the distribution.
 - Desktop-libraries.txt contains versioned npm notices assembled from the installed production dependencies. The TypeScript-only @tokenizer/token declaration package is omitted from the portable runtime. Optional audio analysis uses only the user's explicitly configured RESONANCE_ANALYSIS_FFMPEG executable.
-- Check the paired archives with scripts/verify-local-edition.ps1 -WindowsZip <zip> -AndroidApk <apk>. Check the ZIP using scripts/publish-release.ps1 -ValidateOnly, then run tests/frontend-assets.test.mjs and tests/import-ui-check.cjs with the extracted assets. The latter runs through Electron. Verify the welcome screen and confirm that the procedural sky module, Sona sheet, importer and ISC text match the source byte for byte.
+- Run scripts/verify-player-bundle.ps1 with the Windows ZIP and Android APK. Check the Windows installer with scripts/publish-release.ps1 -ValidateOnly. Run tests/frontend-assets.test.mjs, tests/bundled-download-check.mjs and the Electron tests/import-ui-check.cjs with the extracted assets.
 
 ## Android
 
-The open-source credits link the [Apache 2.0 text](../android/web/licenses/Apache-2.0.txt), js-yaml MIT notice and generated Android-libraries.txt. The build inventories the actual debug runtime Maven artifacts, including AndroidX, Media3, Guava, Kotlin and JetBrains annotations. It retains embedded notices, including notices from classes.jar. MediaExtractor and MediaCodec are supplied by Android. The project keeps its original package ID and signing identity.
+The open-source credits link the [Apache 2.0 text](../android/web/licenses/Apache-2.0.txt), js-yaml MIT notice, Android-libraries.txt inventory and Playlist-libraries.txt. The app launches CPython and QuickJS from its signed native library directory using the original Resonance launcher. The build inventories resolved Android runtime libraries and retains embedded notices, including those from classes.jar. Android supplies MediaExtractor and MediaCodec. No youtubedl-android or FFmpeg AAR is linked. The original package ID and signing identity are preserved.
 
 ## Release boundaries
 

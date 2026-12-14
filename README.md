@@ -85,11 +85,11 @@ Lyrics and timing depend on the recording and source. No recognition model is do
 </details>
 
 <details>
-<summary><strong>Playlist imports</strong> — match exports to your music</summary>
+<summary><strong>Playlist imports</strong> — match local files or review online recordings</summary>
 
-In Library, add a music folder and choose **Import playlist**. Pick a CSV, TSV, M3U or M3U8 export or paste one artist – title per line. Review the matches and choose **Create playlist**. The first occurrence of each match stays in order. Missing and ambiguous songs are listed for review. Saved provider IDs can match older tracks, including Video ID columns from YouTube Takeout. A link alone cannot add audio.
+In Library, add a music folder and choose **Import playlist**. Pick a CSV, TSV, M3U or M3U8 export or paste one artist – title per line. Review the matches and choose **Create playlist**. The first occurrence of each match stays in order. Missing and ambiguous songs are listed for review. Saved provider IDs can match older tracks, including Video ID columns from YouTube Takeout. For local matching, use an export with titles or previously saved IDs.
 
-This edition plays local files. Earlier downloads and playlists stay on your device. Online playlist checks and music downloads are disabled.
+Open **Library → Add music**, choose an online playlist, select a destination and review the recordings. Download only material you are allowed to save under the source’s terms and applicable law. Playlist checks contact the selected services. The audio files remain on your device. The player saves available M4A or WebM audio streams without conversion. It skips recordings that only provide combined video and audio. Android Compact prefers streams up to 128 kb/s when available. FLAC conversion and fixed-rate Opus conversion are unavailable. Existing files are unchanged. See [playlist engine sources and build instructions](docs/PLAYLIST-BUILD.md).
 
 </details>
 
@@ -110,7 +110,7 @@ Sona is the default optional companion, with additional appearances. Windows can
 
 Both apps check GitHub for updates. Windows installs when you choose **Restart & update**; Android requires its system installer confirmation. Your library and settings are preserved. Windows automatically removes obsolete completed update files while retaining one rollback backup.
 
-Local playback and sound measurements stay on the device. Online artwork, lyric and metadata lookups send song/artist search terms to providers. Update checks contact GitHub. **Transfer settings** moves shared preferences, playlist links and supported song customizations through a small file you export and import yourself. It does not move music or listening history, and there is no automatic PC-to-phone library sync. Keep exported files private: they contain your preferences and song/playlist details.
+Local playback and sound measurements stay on the device. Online artwork, lyric and metadata lookups send song/artist search terms to providers. Playlist checks and downloads contact the selected services. Update checks contact GitHub. **Transfer settings** moves shared preferences, playlist links and supported song customizations through a small file you export and import yourself. It does not move music or listening history, and there is no automatic PC-to-phone library sync. Keep exported files private: they contain your preferences and song/playlist details.
 
 When reporting an issue, remove personal paths, names and playlist links from screenshots or diagnostics. Never upload library databases, cookies or credentials. See [privacy and help](https://hynekro.github.io/resonance/guide.html#privacy).
 

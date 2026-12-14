@@ -42,8 +42,11 @@ The installed version determines the channel; a settings import cannot change it
 After tests and clean builds, commit and push `development`, then upload both drafts:
 
 ```powershell
-./scripts/publish-release.ps1 -Channel development -Platform pc -File releases/Resonance-PC-1.25.0-dev.3-portable.zip -Notes docs/release-notes/development-1.25.0-dev.3.md
-./scripts/publish-release.ps1 -Channel development -Platform android -File android/releases/Resonance-Android-0.25.0-dev.3.apk -Notes docs/release-notes/development-1.25.0-dev.3.md
+$rev=(git rev-parse HEAD).Substring(0,7)
+$sources="test-output/release-work/Resonance-Playlist-Sources-$rev.zip"
+node scripts/playlist-bundle.mjs source $sources
+./scripts/publish-release.ps1 -Sources $sources -Channel development -Platform pc -File releases/Resonance-PC-1.25.0-dev.3-portable.zip -Notes docs/release-notes/development-1.25.0-dev.3.md
+./scripts/publish-release.ps1 -Sources $sources -Channel development -Platform android -File android/releases/Resonance-Android-0.25.0-dev.3.apk -Notes docs/release-notes/development-1.25.0-dev.3.md
 ```
 
 Verify both remote digests, sizes and source tags, then publish both drafts with `--latest=false`. Verify anonymous discovery from an older dev version, no repeat offer for the current build, and rejection by ordinary/legacy clients. The download-page workflow skips development release events; an older workflow may rebuild unchanged page source from `main`, but its download selector must still ignore development tags. Confirm the live PC/Android buttons have not changed.
@@ -60,8 +63,11 @@ Run `npm run release:finish` after both publications. It detects the channel fro
 4. Upload a draft release with the helper, using platform-specific tags and tested artifacts:
 
 ```powershell
-./scripts/publish-release.ps1 -Platform pc -File releases/Resonance-PC-1.1.4-portable.zip -Notes docs/release-notes/pc-1.1.4.md
-./scripts/publish-release.ps1 -Platform android -File android/releases/Resonance-Android-0.1.12-preview.apk -Notes docs/release-notes/android-0.1.12.md
+$rev=(git rev-parse HEAD).Substring(0,7)
+$sources="test-output/release-work/Resonance-Playlist-Sources-$rev.zip"
+node scripts/playlist-bundle.mjs source $sources
+./scripts/publish-release.ps1 -Sources $sources -Platform pc -File releases/Resonance-PC-1.1.4-portable.zip -Notes docs/release-notes/pc-1.1.4.md
+./scripts/publish-release.ps1 -Sources $sources -Platform android -File android/releases/Resonance-Android-0.1.12-preview.apk -Notes docs/release-notes/android-0.1.12.md
 ```
 
 The helper confirms the destination repository, checks the clean Windows configuration and archive, writes `SHA256SUMS.txt`, and uploads the artifact and checksum. It refuses to overwrite an existing release. Independently confirm Android's signing certificate and versionCode. Compare GitHub's uploaded asset size and SHA-256 digest with the local artifact before publishing. Leave `-Publish` off so both drafts can be reviewed before publication. The helper also compares the uploaded size and SHA-256 before its optional publication switch can run.
@@ -88,4 +94,4 @@ Put new release-specific extracted apps and temporary verification profiles unde
 
 ## Local development
 
-Git tracks source history. Generated ZIPs/APKs are stored in GitHub Releases, not commits. The original approved checkpoint remains local and unchanged. A fresh source checkout starts with no personal music sources. The local edition excludes download tools. See [licensing and packaging](LICENSING.md) for the Electron source archive and component checks. Generated Sona sprites are included; rebuilding them also needs the original artwork inputs and `sharp` (or `RESONANCE_SHARP_PATH`).
+Git tracks source history. Generated ZIPs/APKs are stored in GitHub Releases, not commits. The original approved checkpoint remains local and unchanged. A fresh source checkout starts with no personal music sources. Follow [the playlist engine build guide](PLAYLIST-BUILD.md) and [component licensing](LICENSING.md). Use one verified source archive for both platform drafts. Generated Sona sprites are included; rebuilding them also needs the original artwork inputs and `sharp` (or `RESONANCE_SHARP_PATH`).

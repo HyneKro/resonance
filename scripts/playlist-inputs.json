@@ -1,0 +1,110 @@
+[
+  {
+    "name": "yt-dlp",
+    "platform": "all",
+    "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp",
+    "sha256": "64dc23fcd1838b1c085d20b4e60c63add7d8847f93348f58f28dc91ddf9a07cf"
+  },
+  {
+    "name": "yt-dlp.tar.gz",
+    "platform": "source",
+    "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.tar.gz",
+    "sha256": "8376e3b29d340851a8e17fe1d061dc78c9e9ff137f0e3bc21581105039acec25"
+  },
+  {
+    "name": "THIRD_PARTY_LICENSES.txt",
+    "platform": "all",
+    "url": "https://raw.githubusercontent.com/yt-dlp/yt-dlp/2026.12.12/THIRD_PARTY_LICENSES.txt",
+    "sha256": "510233b06ab5222b087d3384ac82ee3f369fde9991fb71e08175d88b72383584"
+  },
+  {
+    "name": "Unlicense.txt",
+    "platform": "all",
+    "url": "https://raw.githubusercontent.com/yt-dlp/yt-dlp/2026.12.12/LICENSE",
+    "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+  },
+  {
+    "name": "yt_dlp_ejs-0.9.0.tar.gz",
+    "platform": "all",
+    "url": "https://files.pythonhosted.org/packages/27/96/c5f49d5956321b53527da3081dba59f09b9485916e03208a66456045b734/yt_dlp_ejs-0.9.0.tar.gz",
+    "sha256": "2a2c83c142f2db31bb088bbd40eb29ea3cd4740d501d7d4d895a7d29f3582561"
+  },
+  {
+    "name": "python-3.14.11-embed-amd64.zip",
+    "platform": "all",
+    "url": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip",
+    "sha256": "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964"
+  },
+  {
+    "name": "python-3.14.11-aarch64-linux-android.tar.gz",
+    "platform": "android",
+    "url": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-aarch64-linux-android.tar.gz",
+    "sha256": "7d4ee7897a964d7045a4f0938d19491583a5e747165d69ad25dfa038189e8ab4"
+  },
+  {
+    "name": "python-3.14.11-x86_64-linux-android.tar.gz",
+    "platform": "android",
+    "url": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-x86_64-linux-android.tar.gz",
+    "sha256": "01b813a6500a0408a5294883dec293ccd8aff1c8a906e4701aa097176c4b0cd0"
+  },
+  {
+    "name": "Python-3.14.11.tar.xz",
+    "platform": "all",
+    "url": "https://www.python.org/ftp/python/3.14.11/Python-3.14.11.tar.xz",
+    "sha256": "700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
+  },
+  {
+    "name": "quickjs-2026-06-04.tar.xz",
+    "platform": "android",
+    "url": "https://bellard.org/quickjs/quickjs-2026-06-04.tar.xz",
+    "sha256": "b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a"
+  },
+  {
+    "name": "node.exe",
+    "platform": "windows",
+    "url": "https://nodejs.org/dist/v24.16.0/win-x64/node.exe",
+    "sha256": "b3094d0b49f9ad602262a9921551737bb97637c05dd357a06ae98188d7290aa3"
+  },
+  {
+    "name": "LICENSE",
+    "platform": "windows",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v24.16.0/LICENSE",
+    "sha256": "4573185d56580da2b890ba34a85a409257640f1c5632eade4300137266194d18"
+  },
+  {
+    "name": "node-v24.16.0.tar.xz",
+    "platform": "source",
+    "url": "https://nodejs.org/dist/v24.16.0/node-v24.16.0.tar.xz",
+    "sha256": "2ff84a6de70b6165290111b0fc656ded1ad207a799816fe720cc7c31232df30f"
+  },
+  {
+    "name": "certifi-2026.11.20-py3-none-any.whl",
+    "platform": "android",
+    "url": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
+    "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+  },
+  {
+    "name": "MPL-2.0.txt",
+    "platform": "android",
+    "url": "https://www.mozilla.org/media/MPL/2.0/index.815ca599c9df.txt",
+    "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+  },
+  {
+    "name": "openssl.txt",
+    "platform": "all",
+    "url": "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.10/LICENSE.txt",
+    "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+  },
+  {
+    "name": "zstd.txt",
+    "platform": "all",
+    "url": "https://raw.githubusercontent.com/facebook/zstd/v1.6.0/LICENSE",
+    "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+  },
+  {
+    "name": "tommath.txt",
+    "platform": "all",
+    "url": "https://raw.githubusercontent.com/libtom/libtommath/develop/LICENSE",
+    "sha256": "2fa64b163659f41965c9815882a8296d3d03ff546b76153e11445f9bdecf955a"
+  }
+]

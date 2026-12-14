@@ -9,8 +9,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 import { parseFile } from 'music-metadata';
 import { inferName, matchScore, searchTitle, searchArtist } from './metadata.mjs';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { GenreDiscovery, providerGenres } from './genres.mjs';
 import { sourceType, sourceFiles, validateSource } from './sources.mjs';
+const executeFile=promisify(execFile);
 
 const audioExtensions = new Set(['.flac','.mp3','.m4a','.aac','.ogg','.opus','.wav','.webm','.aiff']);
 const delay = ms=>new Promise(r=>setTimeout(r,ms));
@@ -136,9 +139,19 @@ export class Library {
     const ext=type.includes('png')?'png':type.includes('webp')?'webp':'jpg';const filename=`${id}.${ext}`;await fsp.writeFile(path.join(this.dataDir,'artwork',filename),Buffer.concat(chunks));return filename;
   }
   async sourceMetadata(id) {
-    const track=this.tracks.get(id);
-    if(!track?.sourceFetchedAt)throw Error('No cached source details. Use a metadata search instead.');
-    return track;
+    const t=this.tracks.get(id);if(!t?.youtubeId)throw Error('Check your playlists first to identify this track’s YouTube source.');
+    if(t.sourceFetchedAt&&Date.now()-t.sourceFetchedAt<86400000)return t;
+    const {stdout}=await executeFile(path.join(this.root,'tools','python','python.exe'),['-I','-B','-X','utf8',path.join(this.root,'tools','yt-dlp'),'--no-plugin-dirs','--no-js-runtimes','--ignore-config','--no-warnings','--skip-download','--no-playlist','--dump-single-json','--socket-timeout','20','--js-runtimes',`node:${path.join(this.root,'tools','node.exe')}`,`https://www.youtube.com/watch?v=${t.youtubeId}`],{windowsHide:true,timeout:90000,maxBuffer:12e6});
+    const info=JSON.parse(stdout);const current=this.tracks.get(id);
+    const patch={channel:info.channel||info.uploader||current.channel,uploadDate:info.upload_date||'',views:info.view_count??null,sourceFetchedAt:Date.now(),sourceUrl:info.webpage_url||current.sourceUrl,description:(info.description||'').slice(0,20000),sourceTags:(info.tags||[]).slice(0,100),sourceCategories:info.categories||[]};
+    if(current.metadataStatus!=='matched'){
+      if(info.artists||info.artist)patch.recordingArtists=info.artists||[info.artist];if(info.artist)patch.artist=info.artist;if(info.track)patch.title=info.track;if(info.album)patch.album=info.album;if(info.release_date)patch.date=info.release_date;
+      if(info.artist||info.track){patch.metadataSource='YouTube recording metadata';patch.metadataStatus='source';}
+    }
+    for(const key of ['title','artist','album','date'])if(metadataLocked(current,key))delete patch[key];
+    if(metadataLocked(current,'artist'))delete patch.recordingArtists;
+    if(current.metadataLocks||['manual','confirmed'].includes(current.metadataStatus)){delete patch.metadataSource;delete patch.metadataStatus;}
+    const saved=this.save({...current,...patch});this.genres.seed();return this.tracks.get(saved.id);
   }
   async applyCandidate(id,candidateId,automatic=false,selected=null,fields) {
     const candidates=JSON.parse(this.db.prepare('SELECT data FROM candidates WHERE track_id=?').get(id)?.data||'[]');const c=selected||candidates.find(x=>x.id===candidateId);if(!c)throw Error('Search for this candidate first');
