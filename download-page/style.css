@@ -536,9 +536,6 @@ nav a:hover,.text-link:hover {
   color:var(--mint);
   font-weight:600
 }
-.roadmap h2 {
-  margin-bottom:40px
-}
 .roadmap .feature-mark {
   font-family:inherit;
   letter-spacing:.04em;

@@ -90,6 +90,7 @@ test('community and roadmap work with or without a funding link, with no trackin
   const plain = renderPage(template, latest);
   assert.match(plain, /id="community"/);
   assert.match(plain, /id="roadmap"/);
+  assert.ok(plain.includes('href="https://github.com/HyneKro/resonance/discussions/2"'));
   assert.ok(plain.includes('href="https://github.com/HyneKro/resonance/discussions"'));
   assert.doesNotMatch(plain, /ko-fi\.com|id="support"/);
   const funded = renderPage(template, latest, '# other providers\r\nko_fi: test_recipient\r\n');

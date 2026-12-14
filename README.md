@@ -120,7 +120,8 @@ What would you play on a drive through Afterglow? Share a song title and your fa
 
 - [Suggest a visual world](https://github.com/HyneKro/resonance/discussions/categories/ideas) or [ask for help](https://github.com/HyneKro/resonance/discussions/categories/q-a).
 - [Report a bug](https://github.com/HyneKro/resonance/issues/new?template=bug_report.yml) with the platform, app version and steps that reproduce it.
-- [See the roadmap and ways to support the project](https://hynekro.github.io/resonance/#community). All player features are free.
+- [See the roadmap](https://hynekro.github.io/resonance/#roadmap) and [vote on what comes next](https://github.com/HyneKro/resonance/discussions/2).
+- [Support Resonance on Ko-fi](https://hynekro.github.io/resonance/#support) with an optional one-time or monthly tip. All player features are free.
 
 ## For contributors and curious minds
 
