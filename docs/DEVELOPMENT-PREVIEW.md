@@ -1,28 +1,20 @@
-# Sona and bundled playlist downloads
+# Covers and loudness for new music
 
-Windows 1.26.4-dev.2 and Android 0.26.4-dev.2 (122) are development builds.
+Windows 1.26.5-dev.1 and Android 0.26.5-dev.1 (124) are test builds.
+
+- Windows now fetches artwork as each playlist download finishes. Startup and library rescans retry missing covers for previously identified playlist tracks. Existing covers take priority. You can play saved audio while the image service is offline.
+- Windows measures new songs locally using the player’s built-in decoder. It saves results for later plays and reuses existing measurements. The original audio stays untouched.
+- Android now tries a fallback image when a download thumbnail is missing or fails. The Android system decoder continues to provide waveform and silence analysis. Automatic loudness adjustment on Android still needs an existing loudness measurement.
 
 ## Try it
 
-1. Open **Library → Add music**, choose an online playlist, select a destination and review the recordings. Download only material you are allowed to save under the source’s terms and applicable law. Playlist checks contact the selected services. The audio files remain on your device.
-2. Windows has Update playlists in the sidebar. On Android use Download a playlist or Library → Add music. Spotify and Deezer provide playlist metadata. Review the proposed YouTube matches before saving.
-3. You can also import CSV, TSV, M3U, M3U8 or pasted titles for local matching. This works without an online account.
-4. Enable Sona in Visual settings. Earlier appearance settings fall back to Sona. Constellation keeps the procedural sky.
+1. Download a short recording you’re authorized to save. The cover should appear without a second playlist check. If a cover was missing, reconnect and rescan the library on Windows.
+2. On Windows enable **Loudness leveling** and play a new M4A or WebM song. The first play may briefly prepare the song. It should then start at the measured level without asking you to play the original level. Replay uses the saved result.
 
-## Download behavior
-
-The player saves available M4A or WebM audio streams without conversion. It skips recordings that only provide combined video and audio. Android Compact prefers streams up to 128 kb/s when available. FLAC conversion and fixed-rate Opus conversion are unavailable. Existing files are unchanged.
-
-Both platforms include yt-dlp 2026.12.12. Engine updates ship with Resonance. Access to a recording can depend on the provider, format, account and region. No success is guaranteed for a particular source.
-
-The earlier local playback changes remain. Windows uses a separately installed FFmpeg for new measurements if RESONANCE_ANALYSIS_FFMPEG is set to its absolute path. Android uses its own decoder for waveforms and silence detection. New Android tracks play without an automatic loudness adjustment. Existing measurements stay available.
+Windows uses a separate sandbox for measurement. Built-in analysis supports decodable mono and stereo songs of known length up to 20 minutes and 128 MiB. For longer, larger or multichannel recordings, set RESONANCE_ANALYSIS_FFMPEG to the absolute path of a separately installed FFmpeg executable before launching Resonance. Playing at the original level remains available.
 
 ## Install
 
-Existing development installations can check Settings → App updates. Ordinary installations stay on their own channel. Windows users should extract a first test ZIP into its own folder. The signed Android ARM64 APK updates the current installation in place after Android confirmation. Do not uninstall. Switching back requires a later ordinary build with a higher version code.
+Existing development installations can check **Settings → App updates**. For a first Windows test, extract the ZIP into a separate folder. Its library starts empty. The Android ARM64 test APK updates the current installation in place after confirmation. Keep the existing app installed. Switching back on Android requires a later ordinary build with a higher version code.
 
-## Source and notices
-
-The Resonance-Playlist-Sources ZIP accompanying each release includes source archives, notices, input checksums, build scripts and a link to the exact Resonance commit. Both release assets are listed in SHA256SUMS.txt. The ISC license applies to original Resonance code. Artwork, branding and third-party components have separate terms.
-
-The desktop engine was tested with an original synthetic recording served locally. Live YouTube downloads and installation on an Android phone have not been verified.
+Both builds use the isolated development channel. Regular installations stay on their current channel. The matching playlist engine sources and SHA256SUMS.txt accompany each download. Physical Android playback and a full online playlist download have not been verified for this build.

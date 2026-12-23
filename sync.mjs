@@ -1,3 +1,4 @@
+import {videoThumbnail,youtubeCover} from './remote-artwork.mjs';
 import {downloadFailure,fallbackCandidates,recordingQueries,reviewRecordings} from './public/recording-fallback.js';
 import {catalogEntries} from './spotify.mjs';
 import {readDeezerPlaylist} from './deezer.mjs';
@@ -8,7 +9,7 @@ import path from 'node:path';
 import { classifyEntry } from './metadata.mjs';
 
 export class PlaylistSync {
-  constructor(library) {this.lib=library;this.job={running:false,phase:'idle',message:'Ready to check your playlists',done:0,total:0,errors:[]};this.child=null;this.cancelled=false;this.coverJob={running:false,done:0,total:0};this.preview=library.getSetting('syncPreview')||null;}
+  constructor(library) {this.lib=library;this.job={running:false,phase:'idle',message:'Ready to check your playlists',done:0,total:0,errors:[]};this.child=null;this.cancelled=false;this.coverJob={running:false,done:0,total:0,failed:0};this.preview=library.getSetting('syncPreview')||null;}
   executable(){return path.join(this.lib.root,'tools','python','python.exe');}
   run(args,onLine,timeout=180000) {
     return new Promise((resolve,reject)=>{
@@ -104,10 +105,40 @@ export class PlaylistSync {
       if(track){this.lib.save({...track,originalYoutubeId:entry.originalYoutubeId,alternativeRecording:true,alternativeKind:entry.alternativeKind||'upload',alternativeSelected:!!entry.alternativeSelected});entry.trackId=track.id;}
     }
   }
-  async cacheCovers(){
-    if(this.coverJob.running)return;const tracks=this.lib.list().filter(t=>t.youtubeThumbnail&&!t.artwork);this.coverJob={running:true,done:0,total:tracks.length,failed:0};let i=0;
-    const worker=async()=>{while(i<tracks.length&&!this.lib.closed){const t=tracks[i++];try{const artwork=await this.lib.cacheArtwork(t.id,t.youtubeThumbnail);this.lib.save({...this.lib.tracks.get(t.id),artwork,artworkSource:'YouTube'});}catch{this.coverJob.failed++;}this.coverJob.done++;}};
-    try{await Promise.all([worker(),worker(),worker()]);}finally{this.coverJob.running=false;}
+  // A playlist check and its downloads can overlap. Keep adding to the same
+  // bounded worker pool and count completed covers across successive batches.
+  cacheCovers(tracks=this.lib.list()){
+    if(this.lib.closed)return;
+    const queue=this.coverQueue??=new Map();
+    for(const t of tracks){
+      if(!t.available||t.artwork||!/^([a-f0-9]{24})$/.test(t.id)||(!t.playlistId&&!t.youtubeThumbnail)||!/^[\w-]{11}$/.test(t.youtubeId)||queue.has(t.id))continue;
+      queue.set(t.id,t);this.coverJob.total++;
+    }
+    if(this.coverJob.running||!queue.size)return this.coverTask;
+    this.coverJob.running=true;
+    const worker=async()=>{
+      while(!this.lib.closed){
+        const t=queue.values().find(entry=>entry!==null);
+        if(!t)break;
+        queue.set(t.id,null);
+        try{
+          const cover=await youtubeCover(t);
+          if(!cover)throw Error('Missing cover');
+          const current=()=>this.lib.tracks.get(t.id);
+          const valid=()=>!this.lib.closed&&current()?.available&&!current().artwork&&current().youtubeId===t.youtubeId;
+          if(!valid())continue;
+          const artwork=t.id+'.'+cover.ext;
+          await fsp.writeFile(path.join(this.lib.dataDir,'artwork',artwork),cover.data);
+          if(valid())this.lib.save({...current(),artwork,youtubeThumbnail:cover.url,artworkSource:'YouTube'});
+        }catch{this.coverJob.failed++;}
+        finally{queue.delete(t.id);this.coverJob.done++;}
+      }
+    };
+    this.coverTask=Promise.all([worker(),worker(),worker()]).finally(()=>{
+      this.coverJob.running=false;
+      if(queue.size&&!this.lib.closed)return this.cacheCovers([]);
+    });
+    return this.coverTask;
   }
   async download(selected){
     if(this.job.running)throw Error('An update is already running');if(!this.preview)throw Error('Check your playlists first');if(this.lib.scanJob.running)throw Error('Wait for the library scan to finish');
@@ -125,9 +156,11 @@ export class PlaylistSync {
           if(!await this.alternative(entry,args,onLine))throw Error('Recording unavailable; no sufficiently close alternative was found. Skipped.');
         }
         const track=await this.lib.importDownloaded(source,completedFile);
-        this.lib.save({...track,playlistIndex:entry.playlistIndex,playlistOrderAt:this.preview.checkedAt,playlistId:source.playlist,
+        this.lib.save({...track,youtubeId:entry.id,youtubeThumbnail:videoThumbnail(entry.id,track.youtubeThumbnail)||videoThumbnail(entry.id,entry.thumbnail),playlistIndex:entry.playlistIndex,playlistOrderAt:this.preview.checkedAt,playlistId:source.playlist,
           ...(['spotify','deezer'].includes(entry.provider)?{[entry.provider+'Id']:entry[entry.provider+'Id'],[entry.provider+'Title']:entry.title,[entry.provider+'Artist']:entry.channel,[entry.provider+'Url']:entry[entry.provider+'Url']}:{}),
           ...(entry.originalYoutubeId?{originalYoutubeId:entry.originalYoutubeId,alternativeRecording:true,alternativeKind:entry.alternativeKind||'upload',alternativeSelected:!!entry.alternativeSelected}:{})});
+        const saved=this.lib.tracks.get(track.id);
+        if(saved)void this.cacheCovers([saved]);
         entry.trackId=track.id;entry.status='existing';delete entry.downloadError;entry.reason=entry.originalYoutubeId?'Downloaded alternative: '+entry.alternativeTitle:'Downloaded';this.job.downloaded++;
         this.lib.setSetting('syncPreview',this.preview);
       }catch(e){if(!this.cancelled){entry.downloadError=e.message.slice(0,400);this.job.errors.push(`${entry.title}: ${e.message}`);this.lib.setSetting('syncPreview',this.preview);}if(downloadFailure(e.message)==='pause'){this.job.paused=true;break;}}this.job.done++;

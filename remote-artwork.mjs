@@ -20,6 +20,37 @@ export function imageSize(b){
   if(type==='VP8L'){const bits=b.readUInt32LE(21);return {width:(bits&16383)+1,height:((bits>>>14)&16383)+1,ext:'webp'};}
  }return null;
 }
+// Match the recording actually saved, including alternative uploads. Never
+// request an arbitrary host or an unrelated preview URL from imported JSON.
+export function videoThumbnail(id, url) {
+ if(!/^[\w-]{11}$/.test(id))return '';
+ try {
+  const u=new URL(url);
+  if(u.origin==='https://i.ytimg.com'&&!u.username&&!u.password&&
+     ['vi','vi_webp'].some(dir=>u.pathname.startsWith('/'+dir+'/'+id+'/')))return u.href;
+ } catch {}
+ return '';
+}
+
+export async function youtubeCover(track, options={}) {
+ const id=track.youtubeId;
+ if(!/^[\w-]{11}$/.test(id))return null;
+ const base='https://i.ytimg.com/vi/'+id+'/';
+ const first=videoThumbnail(id,track.youtubeThumbnail)||base+'maxresdefault.jpg';
+ for(const url of new Set([first,base+'hqdefault.jpg'])){
+  let image;
+  try {image=await remoteBytes(url,options);}
+  catch(error){
+   if(!/^Source returned (400|403|410)$/.test(error.message))throw error;
+  }
+  if(!image||!image.type.startsWith('image/'))continue;
+  const size=imageSize(image.data);
+  if(!size||size.width<160||size.height<90||size.width*size.height>40e6)continue;
+  return {data:image.data,ext:size.ext,url};
+ }
+ return null;
+}
+
 export async function cacheWallpaper(lib,url,credit={},options={}){
  const result=await remoteBytes(url,options);if(!result)return null;const size=imageSize(result.data);
  if(!size||size.width<640||size.height<360||size.width*size.height>40e6)return null;

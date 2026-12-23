@@ -25,6 +25,15 @@ public class ArtworkRecoveryTest {
             recovery.retry();recovery.open(ID+".jpg");deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(2);while(calls.get()<2&&System.nanoTime()<deadline)Thread.sleep(5);assertEquals(2,calls.get());
         }finally{Files.delete(dir);}
     }
+    @Test public void aMissingOrExpiredDownloadThumbnailHasOneStableFallback(){
+        String video="4FxOuRsfoqc",hq="https://i.ytimg.com/vi/"+video+"/hqdefault.jpg";
+        org.json.JSONObject t=Json.object("youtubeId",video,"artworkSource","https://evil-ytimg.com/a");
+        assertEquals(java.util.List.of(hq),new java.util.ArrayList<>(LibraryStore.coverCandidates(t)));
+        String high="https://i.ytimg.com/vi/"+video+"/maxresdefault.jpg";
+        Json.put(t,"artworkSource",high);
+        assertEquals(java.util.List.of(high,hq),new java.util.ArrayList<>(LibraryStore.coverCandidates(t)));
+        assertTrue(LibraryStore.coverCandidates(Json.object("youtubeId","../../bad")).isEmpty());
+    }
     @Test public void olderYoutubeTracksRecoverWithoutSavedThumbnailAndUnsafeSourcesAreIgnored(){
         assertEquals("https://i.ytimg.com/vi/4FxOuRsfoqc/hqdefault.jpg",LibraryStore.coverSource(Json.object("youtubeId","4FxOuRsfoqc")));
         assertEquals("",LibraryStore.coverSource(Json.object("artworkSource","https://evil-ytimg.com/a")));

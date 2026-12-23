@@ -2,6 +2,7 @@ const { app, BrowserWindow, shell, dialog, ipcMain, screen, Tray, Menu } = requi
 const {installWindowControls}=require('./window-controls.cjs');
 const {installPortableUpdate}=require('./portable-update.cjs');
 const {installSonaWindow}=require('./sona-window.cjs');
+const {localDecoder}=require('./local-decoder.cjs');
 const {installAudioOutput}=require('./audio-output.cjs');
 const {installDesktopAudio}=require('./desktop-audio.cjs');
 const {showMainWindow,showWhenReady}=require('./window-activation.cjs');
@@ -25,7 +26,7 @@ app.whenReady().then(async()=>{
     await win.loadFile(path.join(root,'public','startup.html'));
     const { startServer } = await import(require('node:url').pathToFileURL(path.join(root,'server.mjs')).href);
     const runtimeNames=['Resonance.exe','locales','resources','chrome_100_percent.pak','chrome_200_percent.pak','d3dcompiler_47.dll','dxcompiler.dll','dxil.dll','ffmpeg.dll','icudtl.dat','LICENSE','LICENSES.chromium.html','resources.pak','snapshot_blob.bin','v8_context_snapshot.bin','version','vk_swiftshader_icd.json','vk_swiftshader.dll','vulkan-1.dll'];
-    service=await startServer({port:0,dataDir,profileDir:app.getPath('userData'),applicationPaths:app.isPackaged?runtimeNames.map(name=>path.join(exeDir,name)):undefined,chooseSource:async type=>{
+    service=await startServer({port:0,dataDir,localDecode:localDecoder(()=>service.url),profileDir:app.getPath('userData'),applicationPaths:app.isPackaged?runtimeNames.map(name=>path.join(exeDir,name)):undefined,chooseSource:async type=>{
       const result=await dialog.showOpenDialog(win,{title:type==='m3u'?'Choose a local playlist':'Choose a music folder',properties:type==='m3u'?['openFile']:['openDirectory','createDirectory'],...(type==='m3u'?{filters:[{name:'Local playlists',extensions:['m3u','m3u8']}]}:{})});
       return result.canceled?null:result.filePaths[0];
     }});

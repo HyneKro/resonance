@@ -133,7 +133,23 @@ public final class LibraryStore extends SQLiteOpenHelper {
             byte[] picture=metadata.getEmbeddedPicture();if(picture!=null){cacheCover(id,picture);return;}
         }catch(Exception ignored){}
         String url=coverSource(t);
-        if(!url.isEmpty())cacheCover(id,Research.get(url,6_000_000));
+        if(!url.isEmpty())cacheOnlineCover(id,t);
+    }
+    void cacheOnlineCover(String id,JSONObject track) throws IOException {
+        IOException failure=null;
+        for(String url:coverCandidates(track)){
+            try{cacheCover(id,Research.get(url,6_000_000));return;}
+            catch(IOException e){failure=e;}
+        }
+        throw failure!=null?failure:new IOException("No cover source.");
+    }
+    static Set<String> coverCandidates(JSONObject track){
+        Set<String> sources=new LinkedHashSet<>();
+        sources.add(coverSource(track));
+        String video=track.optString("youtubeId");
+        if(video.matches("[A-Za-z0-9_-]{11}"))sources.add("https://i.ytimg.com/vi/"+video+"/hqdefault.jpg");
+        sources.remove("");
+        return sources;
     }
     static String coverSource(JSONObject track){
         String saved=track.optString("artworkSource");

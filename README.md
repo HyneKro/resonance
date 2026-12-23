@@ -67,7 +67,7 @@ Catalogue coverage is imperfect. Repost channels, ambiguous titles and unusual r
 <details>
 <summary><strong>Playback with care</strong> — loudness leveling, listening edits and EQ</summary>
 
-Existing loudness measurements still work. Android uses its system decoder for new waveforms and silence detection. New Android tracks play without an automatic loudness adjustment. On Windows, new measurements require a separately installed FFmpeg executable. Set the RESONANCE_ANALYSIS_FFMPEG environment variable to its absolute path before launching the player. Manual listening edits remain available.
+Existing loudness measurements still work. Android uses its system decoder for new waveforms and silence detection. New Android tracks play without an automatic loudness adjustment. Windows measures supported mono and stereo songs of known length up to 20 minutes and 128 MiB with the built-in decoder. For larger files, long mixes or multichannel audio, set RESONANCE_ANALYSIS_FFMPEG to the absolute path of a separately installed FFmpeg executable before launching the player. Windows retrieves missing playlist covers at download time and retries during startup and rescans. Manual listening edits remain available.
 
 [Sound guide](https://hynekro.github.io/resonance/guide.html#sound)
 

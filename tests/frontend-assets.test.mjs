@@ -17,7 +17,8 @@ test('a fresh installation serves the entire frontend module graph, including up
   db.close();
   const service = await startServer({ port: 0, dataDir, autoScan: false });
   try {
-    const pending = ['/app.js', '/sona-overlay.js'], visited = new Set();
+    assert.equal((await fetch(service.url+'/measure.html')).status,200);
+    const pending = ['/app.js', '/sona-overlay.js', '/pcm-loudness.js'], visited = new Set();
     while (pending.length) {
       const route = pending.shift();
       if (visited.has(route)) continue;

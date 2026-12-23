@@ -67,7 +67,7 @@ Visual delay adjusts without emptying the buffered signal. Sona preserves her po
 
 Sustained and percussive frequency estimates drive different visual layers. These are lightweight visual approximations, not isolated vocals or instrument stems; playback is unchanged.
 Beat motion still uses the live rhythm estimate. Track character now uses a compact local audio map, decoded once and cached.
-Leveling and silence detection use existing measurements. For new measurements, set RESONANCE_ANALYSIS_FFMPEG to the absolute path of a separately installed FFmpeg executable before launching Resonance.
+Leveling and silence detection use saved results or the built-in decoder for mono and stereo songs of known length up to 20 minutes and 128 MiB. For other recordings you can set RESONANCE_ANALYSIS_FFMPEG to the absolute path of a separately installed FFmpeg executable before launching Resonance.
 Behind the sound > Listening edit shows the energy map and lets you save start/end markers for spoken intros or outros. Original files stay untouched.
 Settings > Library & playlists > Review missing details collects uncertain metadata, with field-by-field recording choices and undo.
 When returning from Music only, the static artwork stays visible until the full scene is ready, then fades away.
