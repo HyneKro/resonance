@@ -1,6 +1,6 @@
 # Resonance for Android
 
-This Android preview is **0.26.4-preview** (versionCode 123). It uses native Media3 playback and a touch interface. The download page below tracks the ordinary channel.
+This Android preview is **0.26.5-preview** (versionCode 125). It uses native Media3 playback and a touch interface. The download page below tracks the ordinary channel.
 
 **[Download the latest APK](https://hynekro.github.io/resonance/)** and install it over the existing app. The package ID and signing identity must stay unchanged. Uninstalling deletes private app music and data; an update does not require uninstalling.
 
